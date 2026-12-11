@@ -1,0 +1,24 @@
+{
+  "name": "DA_V2 ver.2 매매관제",
+  "short_name": "DA_V2.2",
+  "description": "6:3:1 자산배분 · 3단계 신호등 · 트랙A 20건 검증 · 텔레그램 연동 PWA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
