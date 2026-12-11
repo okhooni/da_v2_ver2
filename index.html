@@ -1534,6 +1534,39 @@ function copyWeekendPrompt() {
   navigator.clipboard.writeText(buildBriefingPrompt(true)).then(() => showToast("📋 주말 점검 프롬프트 복사 완료!"));
 }
 
+async function callGeminiModel(modelName, apiKey, prompt) {
+  const cleanName = modelName.replace(/^models\//, "");
+  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
+                   encodeURIComponent(cleanName) + ":generateContent?key=" + encodeURIComponent(apiKey);
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  });
+  const json = await res.json();
+  const text = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
+    ? json.candidates[0].content.parts.map(p => p.text).join("")
+    : null;
+  return { ok: !!text, status: res.status, text, error: json.error || json, model: cleanName };
+}
+
+async function discoverFlashModel(apiKey) {
+  try {
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));
+    const json = await res.json();
+    const list = (json.models || []).filter(m =>
+      Array.isArray(m.supportedGenerationMethods) &&
+      m.supportedGenerationMethods.includes("generateContent") &&
+      /gemini/i.test(m.name) &&
+      !/embedding|imagen|veo|tts|audio/i.test(m.name)
+    );
+    const flash = list.find(m => /flash-lite/i.test(m.name)) || list.find(m => /flash/i.test(m.name)) || list[0];
+    return flash ? flash.name.replace(/^models\//, "") : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 async function runLiziaBriefing() {
   const out = document.getElementById("briefingOutput");
   const apiKey = getStoredApiKey();
@@ -1546,21 +1579,30 @@ async function runLiziaBriefing() {
 
   out.textContent = "🧠 리지아가 현재 신호등·보유건·8종목 타점을 분석 중입니다...";
   try {
-    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    const json = await res.json();
-    const text = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
-      ? json.candidates[0].content.parts.map(p => p.text).join("")
-      : null;
-    if (text) {
-      out.textContent = text;
-    } else {
-      out.textContent = "API 응답 오류: " + JSON.stringify(json.error || json) + "\n\n대신 [📋 채팅방용 복사]를 이용해 주세요.";
+    const candidates = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite"];
+    let lastRes = null;
+
+    for (const model of candidates) {
+      lastRes = await callGeminiModel(model, apiKey, prompt);
+      if (lastRes.ok) {
+        out.textContent = lastRes.text;
+        return;
+      }
+      if (lastRes.status !== 404) break;
     }
+
+    if (lastRes && lastRes.status === 404) {
+      const discovered = await discoverFlashModel(apiKey);
+      if (discovered && !candidates.includes(discovered)) {
+        lastRes = await callGeminiModel(discovered, apiKey, prompt);
+        if (lastRes.ok) {
+          out.textContent = lastRes.text;
+          return;
+        }
+      }
+    }
+
+    out.textContent = "API 응답 오류: " + JSON.stringify(lastRes ? lastRes.error : "알 수 없는 오류") + "\n\n대신 [📋 채팅방용 복사]를 이용해 주세요.";
   } catch (err) {
     out.textContent = "네트워크/API 호출 오류: " + err.message + "\n[📋 채팅방용 복사]를 눌러 채팅방에 붙여넣어 주세요.";
   }
