@@ -1,7 +1,7 @@
 {
-  "name": "DA_V2 ver.2 매매관제",
-  "short_name": "DA_V2.2",
-  "description": "6:3:1 자산배분 · 3단계 신호등 · 트랙A 20건 검증 · 텔레그램 연동 PWA",
+  "name": "DA_V2 ver.3 정밀매매관제",
+  "short_name": "DA_V3.0",
+  "description": "16종목 4단계 정밀필터 · ATR 동적 손익비 · 6:3:1 자산배분 · 텔레그램 연동 PWA",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b1120",

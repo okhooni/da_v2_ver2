@@ -1,4 +1,4 @@
-const CACHE_NAME = 'da-v2-ver2-cache-v2';
+const CACHE_NAME = 'da-v2-ver3-cache-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
