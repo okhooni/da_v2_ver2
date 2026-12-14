@@ -2,1800 +2,289 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1120" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>DA_V2 ver.3.1</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #111a2e;
-      --surface-2: #17233d;
-      --border: #243354;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --yellow: #facc15;
-      --red: #ef4444;
-      --purple: #a78bfa;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-      line-height: 1.45;
-    }
-    /* Header */
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(11, 17, 32, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.3px; white-space: nowrap; }
-    .signal-pill {
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-      border: 1px solid transparent; white-space: nowrap;
-    }
-    .sig-ON { background: rgba(34,197,94,0.16); color: #4ade80; border-color: rgba(34,197,94,0.4); }
-    .sig-CAUTION { background: rgba(250,204,21,0.16); color: #fde047; border-color: rgba(250,204,21,0.4); }
-    .sig-OFF { background: rgba(239,68,68,0.16); color: #f87171; border-color: rgba(239,68,68,0.4); }
-
-    .top-actions { display: flex; align-items: center; gap: 6px; }
-    .btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    .btn-lizia { background: linear-gradient(135deg, #4f46e5, #0284c7); border-color: #818cf8; color: #fff; }
-    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-    .btn-success { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.45); color: #86efac; }
-    .btn-sm { padding: 5px 8px; font-size: 11px; border-radius: 8px; }
-
-    /* Container & Fold 5 responsive grid */
-    .container { max-width: 1100px; margin: 0 auto; padding: 12px 12px 24px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 660px) {
-      .grid-2 { grid-template-columns: 1fr 1fr; }
-      .container { padding: 16px 18px 28px; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .grid-2 .card { margin-bottom: 0; }
-    .card-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px; gap: 8px;
-    }
-    .card-title { font-size: 14px; font-weight: 700; color: #e2e8f0; }
-    .sub { font-size: 11px; color: var(--muted); }
-    .mono { font-variant-numeric: tabular-nums; }
-
-    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .kpi-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px;
-    }
-    .kpi-label { font-size: 11px; color: var(--muted); }
-    .kpi-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
-
-    .pos { color: #f87171; }
-    .neg { color: #60a5fa; }
-    .ok-text { color: #4ade80; }
-    .warn-text { color: #fde047; }
-    .bad-text { color: #f87171; }
-
-    /* Progress bar */
-    .bar-wrap { margin: 8px 0; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
-    .bar-track { height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #1e293b; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
-
-    /* Dynamic ATR Gauge */
-    .gauge-wrap { margin-top: 10px; }
-    .gauge-track {
-      position: relative; height: 10px; border-radius: 999px;
-      background: linear-gradient(90deg, rgba(239,68,68,0.48) 0%, rgba(148,163,184,0.2) 40%, rgba(34,197,94,0.48) 100%);
-      border: 1px solid var(--border);
-    }
-    .gauge-zero {
-      position: absolute; top: -2px; bottom: -2px; width: 2px; background: #cbd5e1;
-    }
-    .gauge-dot {
-      position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%;
-      transform: translate(-50%, -50%); border: 2px solid #0b1120;
-      box-shadow: 0 0 8px rgba(56,189,248,0.8);
-    }
-    .gauge-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 3px; }
-
-    /* Badges & Mini Metric Pills */
-    .badge {
-      display: inline-block; padding: 2px 7px; border-radius: 6px;
-      font-size: 11px; font-weight: 700;
-    }
-    .b-green { background: rgba(34,197,94,0.18); color: #4ade80; }
-    .b-yellow { background: rgba(250,204,21,0.18); color: #fde047; }
-    .b-red { background: rgba(239,68,68,0.18); color: #f87171; }
-    .b-blue { background: rgba(56,189,248,0.18); color: #38bdf8; }
-    .b-purple { background: rgba(167,139,250,0.18); color: #c4b5fd; }
-    .b-gray { background: rgba(148,163,184,0.16); color: #cbd5e1; }
-    .b-gold { background: rgba(245,158,11,0.22); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
-
-    .metrics-row {
-      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
-    }
-    .m-pill {
-      font-size: 10.5px; padding: 2px 6px; border-radius: 6px;
-      background: #0f172a; border: 1px solid var(--border); color: #cbd5e1;
-    }
-    .m-ok { border-color: rgba(34,197,94,0.45); color: #86efac; }
-    .m-bad { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-
-    /* Filter chips */
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .chip {
-      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
-    }
-    .chip.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
-
-    /* Stock & Holding items */
-    .stock-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 13px;
-    }
-    .stock-card.pullback { border-color: rgba(56,189,248,0.8); box-shadow: 0 0 0 1px rgba(56,189,248,0.22); }
-    .stock-card.top-rank { border-color: rgba(34,197,94,0.75); box-shadow: 0 0 0 1px rgba(34,197,94,0.22); }
-    .order-box {
-      margin-top: 10px; padding: 10px; border-radius: 10px;
-      background: rgba(15, 23, 42, 0.78); border: 1px dashed var(--border);
-      font-size: 12px;
-    }
-    .order-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
-
-    /* Tabs */
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    /* Bottom nav */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
-      background: rgba(11, 17, 32, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding-bottom: env(safe-area-inset-bottom, 4px);
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      padding: 9px 4px 8px; display: flex; flex-direction: column;
-      align-items: center; gap: 2px; font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .nav-btn .ico { font-size: 18px; line-height: 1; }
-    .nav-btn.active { color: var(--accent); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px);
-      display: none; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .form-control {
-      width: 100%; background: #0f172a; color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 10px; font-size: 13px;
-    }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .alert-box {
-      padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 10px;
-      border: 1px solid rgba(250,204,21,0.4); background: rgba(250,204,21,0.1); color: #fef08a;
-    }
-    .alert-danger {
-      border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.14); color: #fecaca;
-    }
-    .briefing-output {
-      white-space: pre-wrap; font-size: 13px; line-height: 1.6;
-      background: #0f172a; border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; max-height: 46vh; overflow-y: auto;
-    }
-    .toast {
-      position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%);
-      background: #0284c7; color: #fff; padding: 9px 16px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; z-index: 80; display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
-    table.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.tbl th, table.tbl td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    table.tbl th { color: var(--muted); font-weight: 600; font-size: 11px; }
-    .right { text-align: right !important; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>DA_V2 v3.2 — 실전 트레이딩 관제</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-  <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-title">DA_V2 <span style="color:var(--accent)">v3.1</span></span>
-      <span id="topSignalPill" class="signal-pill sig-CAUTION">🟡 로딩중</span>
+      <span class="brand-title">DA_V2 <small class="ver-badge">v3.2</small></span>
+      <span id="lastUpdated" class="sub-time">동기화 대기중...</span>
     </div>
     <div class="top-actions">
-      <button class="btn" id="btnRefresh" onclick="refreshMarket()">🔄 시세</button>
-      <button class="btn btn-lizia" onclick="openBriefingModal()">🧠 리지아</button>
-      <button class="btn" onclick="openSettingsModal()">⚙️</button>
+      <button id="btnRefresh" class="btn btn-primary btn-sm" onclick="refreshMarket()">🔄 시세</button>
+      <button id="btnLizia" class="btn btn-accent btn-sm" onclick="openLiziaModal()">🧠 리지아</button>
     </div>
   </header>
 
-  <main class="container">
+  <main id="appMain" class="container">
     <!-- TAB 1: HOME -->
-    <section id="tab-home" class="tab-pane active">
-      <div id="homeSignalCard" class="card"></div>
+    <section id="tab-home" class="tab-panel active">
+      <div id="signalCard" class="card signal-card"></div>
 
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div id="homeAllocCard" class="card"></div>
-        <div id="homeIsoCard" class="card"></div>
+      <div class="card">
+        <div class="card-header">
+          <h3>📅 2차 테스트 기준선 (데이터 축적기)</h3>
+          <span class="badge badge-info">2026-12-15 ~ 2027-01-29 (31거래일)</span>
+        </div>
+        <div id="testSummaryGrid" class="kpi-grid"></div>
       </div>
 
-      <div id="homeActionCard" class="card"></div>
+      <div class="card">
+        <div class="card-header">
+          <h3>💰 자금 및 슬롯 운용 구조</h3>
+          <span id="fxBadge" class="badge">환율 ₩1,430</span>
+        </div>
+        <div id="capitalGrid" class="kpi-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🎯 4단계 통과 우선순위 요약</h3>
+          <button class="btn btn-ghost btn-xs" onclick="switchTab('scan')">전체 스캔 →</button>
+        </div>
+        <div id="homeTopCandidates"></div>
+      </div>
     </section>
 
     <!-- TAB 2: SCAN -->
-    <section id="tab-scan" class="tab-pane">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">📡 5섹터 16종목 4단계 정밀 스캔 (트랙 A)</div>
-            <div class="sub" id="scanSlotSummary">정배열·60선↑ · 20선눌림 · 거래량/칼날차단 · RSI 40~65 · ATR 1.5:1</div>
-          </div>
-          <span class="badge b-blue" id="scanUpdatedAt">기준시각</span>
-        </div>
-        <div class="chips" id="scanFilters">
-          <button class="chip active" onclick="setScanFilter('ALL', this)">전체 (16)</button>
-          <button class="chip" onclick="setScanFilter('PULLBACK', this)">🎯 4단계 통과</button>
-          <button class="chip" onclick="setScanFilter('QUALIFIED', this)">✅ 추세자격(2단계)</button>
-          <button class="chip" onclick="setScanFilter('EXCLUDED', this)">❌ 자격미달</button>
-        </div>
-        <div class="chips" id="sectorFilters">
-          <button class="chip active" onclick="setSectorFilter('ALL', this)">전 섹터</button>
-          <button class="chip" onclick="setSectorFilter('반도체/플랫폼', this)">반도체/플랫폼</button>
-          <button class="chip" onclick="setSectorFilter('전력/원전', this)">전력/원전</button>
-          <button class="chip" onclick="setSectorFilter('방산/조선', this)">방산/조선</button>
-          <button class="chip" onclick="setSectorFilter('바이오', this)">바이오</button>
-          <button class="chip" onclick="setSectorFilter('금융/자동차', this)">금융/자동차</button>
-        </div>
-        <div id="scanList" class="grid-2"></div>
+    <section id="tab-scan" class="tab-panel">
+      <div id="scanBanner" class="card compact-card"></div>
+      <div class="filter-bar">
+        <button class="chip active" data-filter="all" onclick="setScanFilter('all', this)">전체 16종목</button>
+        <button class="chip" data-filter="passed" onclick="setScanFilter('passed', this)">4단계 통과</button>
+        <button class="chip" data-filter="qualified" onclick="setScanFilter('qualified', this)">2단계 자격(60선↑·정배열)</button>
       </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">🇺🇸 미국 ETF 30% 현황 (SPYM 15% + QQQM 15%)</div>
-            <div class="sub" id="usFxSubtitle">원/달러 환율 기준</div>
-          </div>
-        </div>
-        <div id="usEtfList" class="grid-2"></div>
-      </div>
+      <div id="scanList" class="stock-list"></div>
     </section>
 
     <!-- TAB 3: HOLDINGS -->
-    <section id="tab-holdings" class="tab-pane">
+    <section id="tab-holdings" class="tab-panel">
       <div class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">🔥 트랙 A 실전 슬롯 (ATR 동적 손익비 1.5:1 · 1섹터 1슬롯 · 10일)</div>
-            <div class="sub" id="holdTrackASub">가동 슬롯 현황</div>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="openAddTradeModal('트랙A')">+ 매수 기록</button>
+          <h3>🔥 트랙 A 실전 보유 (1섹터 1슬롯)</h3>
+          <button class="btn btn-primary btn-xs" onclick="openManualBuyModal()">+ 매수 기록</button>
         </div>
-        <div id="holdTrackAList" class="grid-2"></div>
+        <div id="holdingsTrackA"></div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">🇺🇸 미국 ETF 보유 (SPYM · QQQM)</div>
-            <div class="sub">장기 적립 30% 트랙</div>
-          </div>
-          <button class="btn btn-sm" onclick="openAddTradeModal('미국ETF')">+ ETF 매수</button>
+          <h3>🇺🇸 미국 ETF · 🔒 격리 물량 현황</h3>
+          <button class="btn btn-ghost btn-xs" onclick="openManualBuyModal('미국ETF')">+ ETF/격리 추가</button>
         </div>
-        <div id="holdUsList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">🔒 격리 물량 (기존 37주 · 20건 검증 통계 분리)</div>
-            <div class="sub">회수 완료 시 트랙A·ETF 6:3:1 완편 재원으로 편입</div>
-          </div>
-        </div>
-        <div id="holdIsoList"></div>
+        <div id="holdingsOther"></div>
       </div>
     </section>
 
-    <!-- TAB 4: TRADES -->
-    <section id="tab-trades" class="tab-pane">
+    <!-- TAB 4: TRADES LEDGER -->
+    <section id="tab-trades" class="tab-panel">
       <div class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">📝 거래 장부 (DA_V2_DB 연동)</div>
-            <div class="sub">세전·세후(국내 0.23%) · ATR 목표/손절 · 규율 준수 기록</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-sm" onclick="exportBackup()">백업</button>
-            <button class="btn btn-primary btn-sm" onclick="openAddTradeModal('트랙A')">+ 기록</button>
-          </div>
+          <h3>📝 실전 거래 장부 (V2_Trades)</h3>
+          <button class="btn btn-primary btn-xs" onclick="openManualBuyModal()">+ 매수 기록</button>
         </div>
-        <div class="chips">
+        <div class="filter-bar">
           <button class="chip active" onclick="setTradeFilter('ALL', this)">전체</button>
-          <button class="chip" onclick="setTradeFilter('트랙A', this)">트랙A</button>
-          <button class="chip" onclick="setTradeFilter('미국ETF', this)">미국ETF</button>
-          <button class="chip" onclick="setTradeFilter('격리', this)">격리</button>
-          <button class="chip" onclick="setTradeFilter('CLOSED', this)">청산완료</button>
+          <button class="chip" onclick="setTradeFilter('REGULAR', this)">정규 매매</button>
+          <button class="chip" onclick="setTradeFilter('SCOUT', this)">예외 정찰</button>
+          <button class="chip" onclick="setTradeFilter('OTHER', this)">미국ETF·격리</button>
         </div>
-        <div id="tradesTableWrap" style="overflow-x:auto;"></div>
+        <div id="tradesList"></div>
       </div>
     </section>
 
     <!-- TAB 5: REPORT -->
-    <section id="tab-report" class="tab-pane">
-      <div id="gateCard" class="card"></div>
+    <section id="tab-report" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 2차 테스트 분리 통계 (정규 vs 예외정찰)</h3>
+          <span class="badge badge-info">1/29 결산 기준</span>
+        </div>
+        <div id="separatedStatsView"></div>
+      </div>
 
       <div class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">🗓️ 매주 주말 16종목 추세 품질 정기 점검</div>
-            <div class="sub">정배열(20>60) & 60일선 우상향 유지 여부 점검 — 미달 종목 차주 제외</div>
+          <h3>🗓️ 주간 추세품질 점검 기록 (V2_Weekly)</h3>
+        </div>
+        <div class="weekly-form">
+          <textarea id="weeklyNotesInput" rows="3" placeholder="주간 점검 메모 (예: 신호등 상태, 60선 통과 종목 수, 핵심 리스크 및 차주 대응 계획)"></textarea>
+          <button class="btn btn-primary btn-full" onclick="submitWeeklyLog()">주간 점검 저장</button>
+        </div>
+        <div id="weeklyLogsList" class="weekly-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h3>⚙️ 시스템 · 자금 · 예외정찰 설정</h3>
+        </div>
+        <form id="settingsForm" onsubmit="saveSettings(event)" class="form-stack">
+          <label>Apps Script 웹앱 URL
+            <input type="url" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" required />
+          </label>
+          <div class="form-row">
+            <label>운용시드 (원)
+              <input type="number" id="cfgSeedMoney" step="10000" required />
+            </label>
+            <label>가용현금 (원)
+              <input type="number" id="cfgCashAvailable" step="1000" required />
+            </label>
           </div>
-          <button class="btn btn-lizia btn-sm" onclick="copyWeekendPrompt()">주말 브리핑 복사</button>
+          <div class="form-row">
+            <label>정규 1슬롯 금액 (원)
+              <input type="number" id="cfgSlotFixed" step="10000" required />
+            </label>
+            <label>🔴 OFF 예외정찰 한도 (원)
+              <input type="number" id="cfgScoutFixed" step="10000" required />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>2차 테스트 시작일
+              <input type="date" id="cfgTestStart" />
+            </label>
+            <label>2차 테스트 종료일
+              <input type="date" id="cfgTestEnd" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">설정 저장 및 동기화</button>
+        </form>
+        <div class="btn-row mt-12">
+          <button class="btn btn-ghost" onclick="testEndpoint('testKis')">🔑 한투 API 테스트</button>
+          <button class="btn btn-ghost" onclick="testEndpoint('testTelegram')">📨 텔레그램 테스트</button>
         </div>
-        <div id="weeklyQualTable" style="overflow-x:auto; margin-bottom:12px;"></div>
-        <div class="form-group">
-          <label>이번 주 주말 점검 메모 (섹터별 강세·이탈 종목·차주 유력 후보)</label>
-          <textarea id="weeklyNotes" class="form-control" rows="3" placeholder="예: 16종목 중 추세자격 10종목 확인. 차주 방산/전력 눌림목 주시."></textarea>
-        </div>
-        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveWeeklyCheck()">💾 주말 점검 기록 저장</button>
-        <div id="weeklyHistory" style="margin-top:14px;"></div>
       </div>
     </section>
   </main>
 
-  <!-- Bottom Nav -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('home', this)"><span class="ico">🏠</span><span>홈</span></button>
-    <button class="nav-btn" onclick="switchTab('scan', this)"><span class="ico">📡</span><span>스캔</span></button>
-    <button class="nav-btn" onclick="switchTab('holdings', this)"><span class="ico">💼</span><span>보유</span></button>
-    <button class="nav-btn" onclick="switchTab('trades', this)"><span class="ico">📝</span><span>거래</span></button>
-    <button class="nav-btn" onclick="switchTab('report', this)"><span class="ico">📊</span><span>리포트</span></button>
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">🏠<span>홈</span></button>
+    <button class="nav-btn" data-tab="scan" onclick="switchTab('scan')">📡<span>스캔</span></button>
+    <button class="nav-btn" data-tab="holdings" onclick="switchTab('holdings')">💼<span>보유</span></button>
+    <button class="nav-btn" data-tab="trades" onclick="switchTab('trades')">📝<span>거래</span></button>
+    <button class="nav-btn" data-tab="report" onclick="switchTab('report')">📊<span>리포트</span></button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">⚙️<span>설정</span></button>
   </nav>
 
-  <!-- Modal: Settings -->
-  <div id="modalSettings" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="card-title">⚙️ DA_V2 ver.3 설정</div>
-        <button class="btn btn-sm" onclick="closeModal('modalSettings')">닫기</button>
+  <!-- MODAL: BUY ENTRY -->
+  <div id="buyModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="buyModalTitle">매수 기록</h3>
+        <button class="close-btn" onclick="closeModal('buyModal')">✕</button>
       </div>
-      <div class="form-group">
-        <label>Google Apps Script 웹 앱 URL (시트 + 텔레그램 백엔드)</label>
-        <input id="cfgScriptUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>총 운용 시드머니 (원)</label>
-          <input id="cfgSeedMoney" type="number" class="form-control" step="100000" />
-          <div style="display:flex; gap:4px; margin-top:4px;">
-            <button class="btn btn-sm" onclick="document.getElementById('cfgSeedMoney').value=10000000">1,000만</button>
-            <button class="btn btn-sm" onclick="document.getElementById('cfgSeedMoney').value=12000000">1,200만</button>
-          </div>
+      <form id="buyForm" onsubmit="submitBuyTrade(event)" class="form-stack">
+        <div id="scoutNoticeBox" class="alert-box alert-warn hidden">
+          🟡 <b>예외 정찰 진입 모드:</b> 코스피 🔴 OFF 비급락일 + 75점↑ 최상위 1순위 조건 충족. 장부 메모에 <code>[예외정찰]</code>이 자동 기록됩니다.
         </div>
-        <div class="form-group">
-          <label>현재 가용 현금 (원)</label>
-          <input id="cfgCashAvail" type="number" class="form-control" step="10000" />
+        <div id="offWarningBox" class="alert-box alert-danger hidden">
+          ⚠️ <b>경고:</b> 현재 신호등 🔴 OFF이며 예외 정찰 조건에 해당하지 않습니다. 불가피한 경우에만 기록하세요.
         </div>
-      </div>
-
-      <div class="form-group">
-        <label>트랙 A 슬롯 금액 계산 방식</label>
-        <select id="cfgSlotMode" class="form-control" onchange="toggleSlotFixedInput()">
-          <option value="fixed">1단계 검증기: 고정 금액 (기본 150만 원 권장)</option>
-          <option value="ratio">시드 비율 연동: 총시드의 15% 자동 계산</option>
-        </select>
-      </div>
-      <div class="form-group" id="cfgSlotFixedWrap">
-        <label>고정 슬롯 금액 (원)</label>
-        <input id="cfgSlotFixed" type="number" class="form-control" step="50000" />
-      </div>
-
-      <div class="alert-box">
-        <strong>ver.3 확정 엔진:</strong> 5섹터 16종목(1섹터 1슬롯) · 4단계 정밀필터 · 14일 ATR 손절(`-2.5~-4.5%`) / 익절 `1.5배` 연동 · 배분 `6:3:1`
-      </div>
-
-      <div class="form-group">
-        <label>Gemini API 키 (기기 로컬 저장 · 앱 내 '리지아 브리핑'용)</label>
-        <input id="cfgApiKey" type="password" class="form-control" placeholder="기존 저장 키 자동 인식 · 미입력 시 프롬프트 복사 모드" />
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:12px;">
-        <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="saveSettings()">💾 설정 저장</button>
-        <button class="btn btn-success" onclick="triggerTestTelegram()">📨 텔레그램 테스트</button>
-      </div>
+        <input type="hidden" id="buyIsScout" value="false" />
+        <div class="form-row">
+          <label>트랙 구분
+            <select id="buyTrack">
+              <option value="트랙A">트랙A (국내 단기)</option>
+              <option value="미국ETF">미국ETF (SPYM·QQQM)</option>
+              <option value="격리">격리 물량</option>
+            </select>
+          </label>
+          <label>종목코드
+            <input type="text" id="buyCode" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>종목명
+            <input type="text" id="buyName" required />
+          </label>
+          <label>섹터
+            <input type="text" id="buySector" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>매수가
+            <input type="number" id="buyPrice" step="any" required oninput="recalcBuyTotal()" />
+          </label>
+          <label>수량 (주)
+            <input type="number" id="buyQty" step="any" required oninput="recalcBuyTotal()" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>목표 익절 (%)
+            <input type="number" id="buyTpPct" step="0.01" value="6.75" />
+          </label>
+          <label>기계적 손절 (%)
+            <input type="number" id="buySlPct" step="0.01" value="-4.5" />
+          </label>
+        </div>
+        <div id="buyCalcSummary" class="calc-preview"></div>
+        <label>매매 메모
+          <input type="text" id="buyMemo" placeholder="진입 근거 또는 특이사항" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">장부 저장 및 현금 차감</button>
+      </form>
     </div>
   </div>
 
-  <!-- Modal: Add Trade -->
-  <div id="modalAddTrade" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="card-title">➕ 신규 매수 기록 (ATR 손익 자동 세팅)</div>
-        <button class="btn btn-sm" onclick="closeModal('modalAddTrade')">닫기</button>
+  <!-- MODAL: CLOSE TRADE -->
+  <div id="closeModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="closeModalTitle">포지션 청산 기록</h3>
+        <button class="close-btn" onclick="closeModal('closeModal')">✕</button>
       </div>
-      <div id="addTradeWarn" class="alert-box alert-danger" style="display:none;"></div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>트랙 구분</label>
-          <select id="addTrack" class="form-control" onchange="onAddTrackChange()">
-            <option value="트랙A">트랙A (단기 4단계 정밀)</option>
-            <option value="미국ETF">미국ETF (SPYM / QQQM)</option>
-            <option value="격리">격리 (기존 물량)</option>
+      <form id="closeForm" onsubmit="submitCloseTrade(event)" class="form-stack">
+        <input type="hidden" id="closeTradeId" />
+        <div class="form-row">
+          <label>청산일
+            <input type="date" id="closeDate" required />
+          </label>
+          <label>청산가
+            <input type="number" id="closePrice" step="any" required />
+          </label>
+        </div>
+        <label>청산 사유
+          <select id="closeReason">
+            <option value="ATR 목표익절 도달">ATR 목표익절 도달</option>
+            <option value="ATR 기계적 손절">ATR 기계적 손절</option>
+            <option value="10거래일 시간손절">10거래일 시간손절</option>
+            <option value="시장 급락 방어청산">시장 급락 방어청산</option>
+            <option value="기타 기준 청산">기타 기준 청산</option>
           </select>
-        </div>
-        <div class="form-group">
-          <label>종목 선택</label>
-          <select id="addStockSelect" class="form-control" onchange="onAddStockChange()"></select>
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>매수일</label>
-          <input id="addBuyDate" type="date" class="form-control" />
-        </div>
-        <div class="form-group">
-          <label>매수 단가 (<span id="addCurrLabel">KRW</span>)</label>
-          <input id="addBuyPrice" type="number" step="any" class="form-control" oninput="updateAddPreview()" />
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>매수 수량 (주)</label>
-          <input id="addQty" type="number" class="form-control" oninput="updateAddPreview()" />
-        </div>
-        <div class="form-group">
-          <label>예상 매수금액</label>
-          <input id="addEstAmt" class="form-control" readonly />
-        </div>
-      </div>
-      <div class="row-2" id="addAtrWrap">
-        <div class="form-group">
-          <label>목표 익절률 (ATR 1.5배, %)</label>
-          <input id="addTpPct" type="number" step="0.05" class="form-control" />
-        </div>
-        <div class="form-group">
-          <label>기계적 손절률 (ATR 1.2×, %)</label>
-          <input id="addSlPct" type="number" step="0.05" class="form-control" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>메모</label>
-        <input id="addMemo" class="form-control" placeholder="예: 4단계 통과 1순위 진입" />
-      </div>
-      <button id="btnConfirmAdd" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="submitAddTrade()">✅ 매수 기록 저장</button>
-    </div>
-  </div>
-
-  <!-- Modal: Close Trade -->
-  <div id="modalCloseTrade" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="card-title">🏁 포지션 청산 기록</div>
-        <button class="btn btn-sm" onclick="closeModal('modalCloseTrade')">닫기</button>
-      </div>
-      <div id="closeTradeInfo" class="alert-box"></div>
-      <input type="hidden" id="closeTradeId" />
-      <div class="row-2">
-        <div class="form-group">
-          <label>청산일</label>
-          <input id="closeDate" type="date" class="form-control" />
-        </div>
-        <div class="form-group">
-          <label>청산 단가</label>
-          <input id="closePrice" type="number" step="any" class="form-control" />
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>청산 사유</label>
-          <select id="closeReason" class="form-control">
-            <option value="목표익절(ATR)">🎯 목표익절 (ATR 도달)</option>
-            <option value="기계적손절(ATR)">🛡️ 기계적손절 (ATR 도달)</option>
-            <option value="시간손절(10거래일)">⏰ 시간손절 (10거래일)</option>
-            <option value="자율청산">📌 자율청산</option>
-            <option value="격리회수">🔓 격리 물량 회수</option>
+        </label>
+        <label>규율 준수 여부
+          <select id="closeRuleFollowed">
+            <option value="true">준수 (TRUE)</option>
+            <option value="false">이탈/예외 (FALSE)</option>
           </select>
-        </div>
-        <div class="form-group">
-          <label>매매 규율 준수 여부</label>
-          <select id="closeRule" class="form-control">
-            <option value="true">✅ 규칙 준수</option>
-            <option value="false">❌ 규칙 위반 (뇌동·물타기·손절지연)</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>청산 복기 메모</label>
-        <input id="closeMemo" class="form-control" placeholder="예: ATR 목표가 예약매도 체결" />
-      </div>
-      <button class="btn btn-danger" style="width:100%; justify-content:center;" onclick="submitCloseTrade()">청산 확정</button>
+        </label>
+        <label>복기 메모
+          <input type="text" id="closeMemo" placeholder="청산 복기 요약" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">청산 확정 및 현금 반영</button>
+      </form>
     </div>
   </div>
 
-  <!-- Modal: Lizia Briefing -->
-  <div id="modalBriefing" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="card-title">🧠 리지아 심층 브리핑 (ver.3)</div>
-        <button class="btn btn-sm" onclick="closeModal('modalBriefing')">닫기</button>
+  <!-- MODAL: LIZIA BRIEFING COPY -->
+  <div id="liziaModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🧠 리지아 실전 브리핑용 스냅샷</h3>
+        <button class="close-btn" onclick="closeModal('liziaModal')">✕</button>
       </div>
-      <div class="sub" style="margin-bottom:10px;">
-        16종목 4단계 필터·ATR 동적 손익비·보유 슬롯 경보를 종합해 전략 판단을 브리핑합니다.
-      </div>
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <button class="btn btn-lizia" style="flex:1; justify-content:center;" onclick="runLiziaBriefing()">⚡ API로 즉시 브리핑 받기</button>
-        <button class="btn" onclick="copyBriefingPrompt()">📋 채팅방용 복사</button>
-      </div>
-      <div id="briefingOutput" class="briefing-output">버튼을 눌러 리지아 브리핑을 호출하거나, 프롬프트를 복사해 채팅방에 붙여넣으세요.</div>
+      <textarea id="liziaPromptText" rows="13" readonly></textarea>
+      <button class="btn btn-accent btn-full mt-12" onclick="copyLiziaPrompt()">📋 채팅방용 복사</button>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
-
-<script>
-// ============================================================================
-// Constants & Default State (DA_V2 ver.3 — 5섹터 16종목)
-// ============================================================================
-const STRATEGY = {
-  VERSION: "3.1.0",
-  DEFAULT_TP_PCT: 4.0,
-  DEFAULT_SL_PCT: -3.5,
-  ATR_SL_MULT: 1.2,
-  ATR_TP_RR: 1.5,
-  SL_MIN_ABS: 2.5,
-  SL_MAX_ABS: 4.5,
-  KR_SELL_FEE_PCT: 0.23,
-  MAX_HOLD_DAYS: 10,
-  MAX_PER_SECTOR: 1,
-  STAGE1_TARGET: 20,
-  STAGE1_WINRATE: 55,
-  STAGE1_DISCIPLINE: 90
-};
-
-const WATCHLIST_16 = [
-  { code: "005930", name: "삼성전자",           sector: "반도체/플랫폼" },
-  { code: "000660", name: "SK하이닉스",         sector: "반도체/플랫폼" },
-  { code: "035420", name: "NAVER",              sector: "반도체/플랫폼" },
-  { code: "267260", name: "HD현대일렉트릭",     sector: "전력/원전" },
-  { code: "034020", name: "두산에너빌리티",     sector: "전력/원전" },
-  { code: "010120", name: "LS ELECTRIC",        sector: "전력/원전" },
-  { code: "012450", name: "한화에어로스페이스", sector: "방산/조선" },
-  { code: "329180", name: "HD현대중공업",       sector: "방산/조선" },
-  { code: "064350", name: "현대로템",           sector: "방산/조선" },
-  { code: "042660", name: "한화오션",           sector: "방산/조선" },
-  { code: "068270", name: "셀트리온",           sector: "바이오" },
-  { code: "326030", name: "SK바이오팜",         sector: "바이오" },
-  { code: "000100", name: "유한양행",           sector: "바이오" },
-  { code: "105560", name: "KB금융",             sector: "금융/자동차" },
-  { code: "055550", name: "신한지주",           sector: "금융/자동차" },
-  { code: "005380", name: "현대차",             sector: "금융/자동차" }
-];
-
-const US_ETFS_META = [
-  { code: "SPYM", name: "SPYM (미국 S&P500)", targetWeight: 15 },
-  { code: "QQQM", name: "QQQM (미국 나스닥100)", targetWeight: 15 }
-];
-
-function makeInitialStocks() {
-  return WATCHLIST_16.map(w => ({
-    code: w.code, name: w.name, sector: w.sector,
-    price: 0, changePct: 0, ma20: null, ma60: null, ma60SlopePct: null,
-    dist20: null, dist60: null, rsi14: null, atrPct: null,
-    curVolRatio: null, prevVolRatio: null, candlePos: null,
-    qualified60: false, aligned20_60: false, slopeUp60: false,
-    inPullbackZone: false, volOk: false, candleOk: false, rsiOk: false,
-    inPullback: false, score: 0, failReasons: ["🔄 시세 동기화 필요"],
-    orderCard: { slotAmt: 1500000, qty: 0, estAmt: 0, efficiency: 0, tpPct: 4.5, slPct: -3.0, tpPrice: 0, slPrice: 0 }
-  }));
-}
-
-const DEFAULT_STATE = {
-  config: {
-    scriptUrl: "",
-    seedMoney: 10000000,
-    cashAvailable: 2070929,
-    slotMode: "fixed",
-    slotFixedAmount: 1500000,
-    allocTrackA: 60,
-    allocUsEtf: 30,
-    allocCash: 10,
-    spymRatio: 15,
-    qqqmRatio: 15
-  },
-  market: {
-    version: "3.1.0",
-    updatedAt: "동기화 전 (상단 🔄 시세 클릭)",
-    usdkrw: 1432,
-    kospi: { price: 0, changePct: 0, ma20: null, ma60: null, dist20: null, dist60: null },
-    signal: { level: "CAUTION", emoji: "🟡", label: "동기화 대기 (🔄 시세 버튼을 눌러주세요)", maxSlots: 2, reason: "ver.3 백엔드 시세 동기화 후 16종목 4단계 판정이 활성화됩니다." },
-    stocks: makeInitialStocks(),
-    usEtfs: [
-      { code:"SPYM", name:"SPYM (미국 S&P500)", targetWeight:15, priceUsd:0, priceKrw:0, changePct:0, dist20:null },
-      { code:"QQQM", name:"QQQM (미국 나스닥100)", targetWeight:15, priceUsd:0, priceKrw:0, changePct:0, dist20:null }
-    ]
-  },
-  trades: [
-    { id:"ISO-001", status:"OPEN", track:"격리", code:"005930", name:"삼성전자", sector:"반도체/플랫폼", buyDate:"2026-11-15", buyPrice:205000, qty:35, sellDate:"", sellPrice:null, exitReason:"", ruleFollowed:true, currency:"KRW", fxRate:1, memo:"기존 격리 물량(35주)", tpPct:4.0, slPct:-3.5 },
-    { id:"ISO-002", status:"OPEN", track:"격리", code:"012450", name:"한화에어로스페이스", sector:"방산/조선", buyDate:"2026-11-15", buyPrice:870000, qty:2, sellDate:"", sellPrice:null, exitReason:"", ruleFollowed:true, currency:"KRW", fxRate:1, memo:"기존 격리 물량(2주)", tpPct:4.0, slPct:-3.5 }
-  ],
-  weeklyReviews: []
-};
-
-const STORAGE_KEY_V3 = "DA_V2_VER3_STATE";
-const STORAGE_KEY_V2 = "DA_V2_VER2_STATE";
-let state = loadLocalState();
-let scanFilter = "ALL";
-let sectorFilter = "ALL";
-let tradeFilter = "ALL";
-
-function loadLocalState() {
-  try {
-    const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
-    if (rawV3) {
-      const p = JSON.parse(rawV3);
-      return {
-        config: Object.assign({}, DEFAULT_STATE.config, p.config || {}),
-        market: Object.assign({}, DEFAULT_STATE.market, p.market || {}),
-        trades: Array.isArray(p.trades) ? p.trades : DEFAULT_STATE.trades,
-        weeklyReviews: Array.isArray(p.weeklyReviews) ? p.weeklyReviews : []
-      };
-    }
-    // ver.2 저장 데이터 자동 승계 (scriptUrl, seedMoney, cash, trades 등 그대로 이관)
-    const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
-    if (rawV2) {
-      const p2 = JSON.parse(rawV2);
-      return {
-        config: Object.assign({}, DEFAULT_STATE.config, p2.config || {}),
-        market: JSON.parse(JSON.stringify(DEFAULT_STATE.market)),
-        trades: Array.isArray(p2.trades) ? p2.trades : DEFAULT_STATE.trades,
-        weeklyReviews: Array.isArray(p2.weeklyReviews) ? p2.weeklyReviews : []
-      };
-    }
-  } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_STATE));
-}
-
-function saveLocalState() {
-  localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
-}
-
-function getStoredApiKey() {
-  return localStorage.getItem("da_v2_api_key") ||
-         localStorage.getItem("gemini_api_key") ||
-         localStorage.getItem("GEMINI_API_KEY") || "";
-}
-
-// ============================================================================
-// Helpers
-// ============================================================================
-function fmt(n) { return Math.round(Number(n || 0)).toLocaleString("ko-KR"); }
-function fmtPct(n) { const v = Number(n || 0); return (v > 0 ? "+" : "") + v.toFixed(2) + "%"; }
-function fmtFlowQty(q) {
-  if (q === null || q === undefined || isNaN(q)) return "-";
-  const s = q > 0 ? "+" : "";
-  const a = Math.abs(q);
-  if (a >= 10000) return s + (q / 10000).toFixed(1) + "만";
-  if (a >= 1000) return s + (q / 1000).toFixed(1) + "천";
-  return s + Math.round(q);
-}
-function todayStr() {
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
-
-function getSlotAmt() {
-  if (state.config.slotMode === "ratio") {
-    return Math.floor((state.config.seedMoney * 0.15) / 10000) * 10000;
-  }
-  return Number(state.config.slotFixedAmount) || 1500000;
-}
-
-function countTradingDays(startStr) {
-  if (!startStr) return 0;
-  const [y, m, d] = startStr.split("-").map(Number);
-  if (!y || !m || !d) return 0;
-  const start = new Date(y, m - 1, d);
-  const now = new Date(); now.setHours(0, 0, 0, 0);
-  if (now <= start) return 0;
-  let c = 0;
-  const cur = new Date(start);
-  while (cur < now) {
-    cur.setDate(cur.getDate() + 1);
-    const dw = cur.getDay();
-    if (dw !== 0 && dw !== 6) c++;
-  }
-  return c;
-}
-
-function addTradingDaysDate(baseDate, addDays) {
-  const d = new Date(baseDate);
-  let left = addDays;
-  while (left > 0) {
-    d.setDate(d.getDate() + 1);
-    if (d.getDay() !== 0 && d.getDay() !== 6) left--;
-  }
-  return (d.getMonth() + 1) + "/" + d.getDate();
-}
-
-function getStockObj(code) {
-  return (state.market.stocks || []).find(x => x.code === code) || null;
-}
-
-function getCurrentPrice(code, fallback) {
-  const s = getStockObj(code);
-  if (s && s.price) return s.price;
-  const e = (state.market.usEtfs || []).find(x => x.code === code);
-  if (e && e.priceUsd) return e.priceUsd;
-  return fallback || 0;
-}
-
-function enrichHolding(t) {
-  const curPrice = getCurrentPrice(t.code, t.buyPrice);
-  const isUs = t.currency === "USD";
-  const fx = isUs ? (state.market.usdkrw || 1430) : 1;
-  const buyAmt = t.buyPrice * t.qty * fx;
-  const evalAmt = curPrice * t.qty * fx;
-  const grossPct = t.buyPrice > 0 ? ((curPrice - t.buyPrice) / t.buyPrice) * 100 : 0;
-  const feePct = isUs ? 0.1 : STRATEGY.KR_SELL_FEE_PCT;
-  const netPct = grossPct - feePct;
-  const netPnl = Math.round(evalAmt - buyAmt - (evalAmt * feePct / 100));
-  const heldDays = countTradingDays(t.buyDate);
-  const remainDays = STRATEGY.MAX_HOLD_DAYS - heldDays;
-  const tpPct = (t.tpPct != null && !isNaN(Number(t.tpPct))) ? Number(t.tpPct) : STRATEGY.DEFAULT_TP_PCT;
-  const slPct = (t.slPct != null && !isNaN(Number(t.slPct))) ? Number(t.slPct) : STRATEGY.DEFAULT_SL_PCT;
-  return Object.assign({}, t, { curPrice, buyAmt, evalAmt, grossPct, netPct, netPnl, heldDays, remainDays, tpPct, slPct });
-}
-
-function calcOrderCard(stock) {
-  const slotAmt = getSlotAmt();
-  const price = stock ? (stock.price || 0) : 0;
-  const qty = price > 0 ? Math.floor(slotAmt / price) : 0;
-  const estAmt = qty * price;
-  const eff = slotAmt > 0 ? (estAmt / slotAmt) * 100 : 0;
-
-  let slPct = -3.5, tpPct = 5.25;
-  if (stock && stock.orderCard && stock.orderCard.slPct) {
-    slPct = Number(stock.orderCard.slPct);
-    tpPct = Number(stock.orderCard.tpPct);
-  } else if (stock && stock.atrPct) {
-    const slAbs = Math.max(STRATEGY.SL_MIN_ABS, Math.min(STRATEGY.SL_MAX_ABS, stock.atrPct * STRATEGY.ATR_SL_MULT));
-    slPct = -Math.round(slAbs * 100) / 100;
-    tpPct = Math.round(slAbs * STRATEGY.ATR_TP_RR * 100) / 100;
-  }
-  const tp = price > 0 ? Math.round(price * (1 + tpPct / 100)) : 0;
-  const sl = price > 0 ? Math.round(price * (1 + slPct / 100)) : 0;
-  return { slotAmt, qty, estAmt, eff, tpPct, slPct, tp, sl, expDate: addTradingDaysDate(new Date(), 10) };
-}
-
-function getRankedCandidates(trackAOpens) {
-  const heldCodes = trackAOpens.map(h => h.code);
-  const heldSectors = trackAOpens.map(h => h.sector);
-  return (state.market.stocks || [])
-    .filter(s => s.inPullback && !heldCodes.includes(s.code) && !heldSectors.includes(s.sector) && calcOrderCard(s).qty > 0)
-    .sort((a, b) => (b.score || 0) - (a.score || 0));
-}
-
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
-}
-
-// ============================================================================
-// Rendering Engine
-// ============================================================================
-function renderAll() {
-  renderTopSignal();
-  renderHome();
-  renderScan();
-  renderHoldings();
-  renderTrades();
-  renderReport();
-}
-
-function renderTopSignal() {
-  const sig = state.market.signal || DEFAULT_STATE.market.signal;
-  const pill = document.getElementById("topSignalPill");
-  pill.className = "signal-pill sig-" + sig.level;
-  pill.textContent = sig.emoji + " " + sig.level + " · " + sig.maxSlots + "슬롯" + (state.market.kisConnected ? " · KIS" : "");
-}
-
-function renderHome() {
-  const sig = state.market.signal || DEFAULT_STATE.market.signal;
-  const kp = state.market.kospi || {};
-  const openTrades = state.trades.filter(t => t.status === "OPEN").map(enrichHolding);
-  const trackA = openTrades.filter(t => t.track === "트랙A");
-  const usHold = openTrades.filter(t => t.track === "미국ETF");
-  const isoHold = openTrades.filter(t => t.track === "격리");
-
-  const trackAEval = trackA.reduce((a, b) => a + b.evalAmt, 0);
-  const usEval = usHold.reduce((a, b) => a + b.evalAmt, 0);
-  const isoEval = isoHold.reduce((a, b) => a + b.evalAmt, 0);
-  const isoBuy = isoHold.reduce((a, b) => a + b.buyAmt, 0);
-  const isoPnl = isoHold.reduce((a, b) => a + b.netPnl, 0);
-  const cash = Number(state.config.cashAvailable) || 0;
-  const activeTotal = trackAEval + usEval + cash;
-  const grandTotal = activeTotal + isoEval;
-
-  const seed = Number(state.config.seedMoney) || 10000000;
-  const tgtA = seed * 0.60, tgtUs = seed * 0.30, tgtCash = seed * 0.10;
-
-  document.getElementById("homeSignalCard").innerHTML = `
-    <div class="card-header">
-      <div>
-        <div class="card-title">${sig.emoji} 코스피 3단계 신호등: ${sig.label}</div>
-        <div class="sub">${sig.reason} · 갱신: ${state.market.updatedAt || '-'}</div>
-      </div>
-      <span class="badge ${sig.level === 'ON' ? 'b-green' : sig.level === 'CAUTION' ? 'b-yellow' : 'b-red'}">최대 ${sig.maxSlots}슬롯</span>
-    </div>
-    <div class="kpi-row">
-      <div class="kpi-box">
-        <div class="kpi-label">코스피 지수</div>
-        <div class="kpi-val mono">${kp.price ? Number(kp.price).toLocaleString() : '-'}</div>
-        <div class="sub ${kp.changePct >= 0 ? 'pos' : 'neg'}">${kp.changePct != null && kp.price ? fmtPct(kp.changePct) : '-'}</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">20일선 / 60일선</div>
-        <div class="kpi-val mono" style="font-size:13px;">${kp.dist20 != null ? fmtPct(kp.dist20) : '-'} / ${kp.dist60 != null ? fmtPct(kp.dist60) : '-'}</div>
-        <div class="sub">급락필터 -2.5%</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">슬롯 단가 · 손익비</div>
-        <div class="kpi-val mono">${fmt(getSlotAmt())}원</div>
-        <div class="sub">ATR 동적 1.5:1</div>
-      </div>
-    </div>
-  `;
-
-  const pctA = Math.min(100, Math.round((trackAEval / tgtA) * 100));
-  const pctUs = Math.min(100, Math.round((usEval / tgtUs) * 100));
-  const pctC = Math.min(100, Math.round((cash / tgtCash) * 100));
-
-  document.getElementById("homeAllocCard").innerHTML = `
-    <div class="card-header">
-      <div>
-        <div class="card-title">🎯 목표 6:3:1 완편 진행률 (실가동)</div>
-        <div class="sub">기준 시드 ${fmt(seed)}원 · 실가동 총액 ${fmt(activeTotal)}원</div>
-      </div>
-    </div>
-    <div class="bar-wrap">
-      <div class="bar-head"><span>단기 회전 트랙A (60%)</span><span class="mono"><b>${fmt(trackAEval)}</b> / ${fmt(tgtA)}원 (${pctA}%)</span></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pctA}%; background:#38bdf8;"></div></div>
-    </div>
-    <div class="bar-wrap">
-      <div class="bar-head"><span>미국 ETF · SPYM+QQQM (30%)</span><span class="mono"><b>${fmt(usEval)}</b> / ${fmt(tgtUs)}원 (${pctUs}%)</span></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pctUs}%; background:#a78bfa;"></div></div>
-    </div>
-    <div class="bar-wrap">
-      <div class="bar-head"><span>현금 버퍼 (10% · 가용현금)</span><span class="mono"><b>${fmt(cash)}</b> / ${fmt(tgtCash)}원</span></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pctC}%; background:#22c55e;"></div></div>
-    </div>
-    <div class="sub" style="margin-top:6px;">• SPYM 목표 ${fmt(seed*0.15)}원 + QQQM 목표 ${fmt(seed*0.15)}원</div>
-  `;
-
-  const isoPctTotal = grandTotal > 0 ? ((isoEval / grandTotal) * 100).toFixed(1) : 0;
-  const isoRet = isoBuy > 0 ? (((isoEval - isoBuy) / isoBuy) * 100) : 0;
-  document.getElementById("homeIsoCard").innerHTML = `
-    <div class="card-header">
-      <div>
-        <div class="card-title">🔒 격리 물량 분리 현황</div>
-        <div class="sub">전체 계좌 합산 ${fmt(grandTotal)}원 중 격리 비중 ${isoPctTotal}%</div>
-      </div>
-      <span class="badge b-purple">${isoHold.length}종목</span>
-    </div>
-    <div class="kpi-row" style="grid-template-columns:1fr 1fr;">
-      <div class="kpi-box">
-        <div class="kpi-label">격리 평가액</div>
-        <div class="kpi-val mono">${fmt(isoEval)}원</div>
-        <div class="sub">매입 ${fmt(isoBuy)}원</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">격리 세후 손익</div>
-        <div class="kpi-val mono ${isoPnl >= 0 ? 'pos' : 'neg'}">${isoPnl >= 0 ? '+' : ''}${fmt(isoPnl)}원</div>
-        <div class="sub ${isoRet >= 0 ? 'pos' : 'neg'}">${fmtPct(isoRet)}</div>
-      </div>
-    </div>
-    <div class="sub" style="margin-top:10px;">
-      • 기존 물량은 트랙A 20건 통계·섹터 제한에서 완전 분리됩니다.<br/>
-      • 회수된 현금은 6:3:1 완편 재원으로 편입됩니다.
-    </div>
-  `;
-
-  const ranked = getRankedCandidates(trackA);
-  const warnings = trackA.filter(h => h.remainDays <= 2 || h.grossPct <= h.slPct * 0.8 || h.grossPct >= h.tpPct * 0.8);
-  const closedA = state.trades.filter(t => t.status === "CLOSED" && t.track === "트랙A");
-  const heldSectors = [...new Set(trackA.map(h => h.sector))];
-
-  document.getElementById("homeActionCard").innerHTML = `
-    <div class="card-header">
-      <div class="card-title">⚡ ver.3 실행 관제판 (16종목 · 4단계 필터)</div>
-      <span class="badge b-gray">1단계 검증 ${closedA.length}/20건</span>
-    </div>
-    <div class="kpi-row">
-      <div class="kpi-box">
-        <div class="kpi-label">트랙A 가동 슬롯</div>
-        <div class="kpi-val mono">${trackA.length} / ${sig.maxSlots}</div>
-        <div class="sub">${heldSectors.length ? heldSectors.join('·') : '가동 섹터 없음'}</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">4단계 통과 추천</div>
-        <div class="kpi-val mono" style="color:var(--accent);">${sig.level === 'OFF' ? '0 (중단)' : ranked.length + '종목'}</div>
-        <div class="sub">섹터중복·물타기 제외</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">긴급 경보 보유건</div>
-        <div class="kpi-val mono ${warnings.length ? 'bad-text' : 'ok-text'}">${warnings.length}건</div>
-        <div class="sub">ATR 손익/10일 만기</div>
-      </div>
-    </div>
-    ${ranked.length && sig.level !== 'OFF' ? `
-      <div style="margin-top:10px; font-size:12px; color:#cbd5e1; background:#0f172a; padding:10px; border-radius:10px; border:1px solid var(--border);">
-        <div style="font-weight:700; margin-bottom:5px; color:#4ade80;">🏆 지금 4단계 통과 우선순위 (Top 3)</div>
-        ${ranked.slice(0, 3).map((p, i) => {
-          const oc = calcOrderCard(p);
-          return `<div style="margin-bottom:4px;">
-            <b>${i+1}위 ${p.name}</b> <span class="sub">[${p.sector} · ${p.score}점]</span> — ${fmt(p.price)}원 · <b>${oc.qty}주</b> · 익절 +${oc.tpPct}% / 손절 ${oc.slPct}%
-          </div>`;
-        }).join('')}
-      </div>` : ''}
-  `;
-}
-
-function setScanFilter(f, btn) {
-  scanFilter = f;
-  document.querySelectorAll("#scanFilters .chip").forEach(c => c.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  renderScan();
-}
-
-function setSectorFilter(sec, btn) {
-  sectorFilter = sec;
-  document.querySelectorAll("#sectorFilters .chip").forEach(c => c.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  renderScan();
-}
-
-function renderScan() {
-  const slotAmt = getSlotAmt();
-  document.getElementById("scanSlotSummary").textContent =
-    `슬롯: ${fmt(slotAmt)}원 · 2단계(정배열·60선↑) → 3단계(20선·거래량<1.2x·칼날차단·RSI 40~65) → 4단계(1섹터 1슬롯)`;
-  document.getElementById("scanUpdatedAt").textContent = state.market.updatedAt || "-";
-
-  const openA = state.trades.filter(t => t.status === "OPEN" && t.track === "트랙A");
-  const heldCodes = openA.map(t => t.code);
-  const heldSectors = openA.map(t => t.sector);
-  const sig = state.market.signal || DEFAULT_STATE.market.signal;
-
-  const rankedIds = getRankedCandidates(openA).map(x => x.code);
-
-  let list = (state.market.stocks || []).slice();
-  if (scanFilter === "PULLBACK") list = list.filter(s => s.inPullback);
-  else if (scanFilter === "QUALIFIED") list = list.filter(s => s.qualified60);
-  else if (scanFilter === "EXCLUDED") list = list.filter(s => !s.qualified60);
-  if (sectorFilter !== "ALL") list = list.filter(s => s.sector === sectorFilter);
-
-  // 통과 후보 상단 정렬 -> 점수순
-  list.sort((a, b) => {
-    if (a.inPullback !== b.inPullback) return a.inPullback ? -1 : 1;
-    if (a.qualified60 !== b.qualified60) return a.qualified60 ? -1 : 1;
-    return (b.score || 0) - (a.score || 0);
-  });
-
-  const html = list.length ? list.map(s => {
-    const oc = calcOrderCard(s);
-    const alreadyHeld = heldCodes.includes(s.code);
-    const sectorTaken = !alreadyHeld && heldSectors.includes(s.sector);
-    const rankIdx = rankedIds.indexOf(s.code);
-    const isTop = rankIdx > -1 && rankIdx < 3;
-
-    const statusBadge = s.inPullback
-      ? (isTop
-          ? `<span class="badge b-gold">🏆 ${rankIdx+1}위 추천 · ${s.score}점</span>`
-          : `<span class="badge b-blue">🎯 4단계 통과 · ${s.score}점</span>`)
-      : s.qualified60
-        ? `<span class="badge b-green">✅ 추세자격(2단계)</span>`
-        : `<span class="badge b-red">❌ 추세미달</span>`;
-
-    const failText = (!s.inPullback && s.failReasons && s.failReasons.length)
-      ? `<div class="sub bad-text" style="margin-top:6px;">사유: ${s.failReasons.join(" · ")}</div>`
-      : "";
-
-    let actionBtn = `<button class="btn btn-primary btn-sm" onclick="openAddTradeModal('트랙A','${s.code}')">⚡ ATR 조건으로 매수 기록</button>`;
-    if (alreadyHeld) actionBtn = `<button class="btn btn-danger btn-sm" disabled>🚫 보유중 (물타기 금지)</button>`;
-    else if (sectorTaken) actionBtn = `<button class="btn btn-danger btn-sm" disabled>🚫 ${s.sector} 보유중 (1섹터 1슬롯)</button>`;
-    else if (sig.level === "OFF") actionBtn = `<button class="btn btn-sm" disabled>🔴 신호등 OFF (진입중단)</button>`;
-    else if (oc.qty <= 0) actionBtn = `<button class="btn btn-sm" disabled>⚠️ 슬롯 단가 부족 (0주)</button>`;
-
-    return `
-      <div class="stock-card ${isTop ? 'top-rank' : (s.inPullback ? 'pullback' : '')}">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
-          <div>
-            <div style="font-weight:800; font-size:15px;">${s.name} <span class="sub">${s.code}</span></div>
-            <div class="sub">${s.sector}</div>
-          </div>
-          <div style="text-align:right;">
-            <div class="mono" style="font-weight:800; font-size:15px;">${s.price ? fmt(s.price)+'원' : '-'}</div>
-            <div class="sub ${s.changePct >= 0 ? 'pos' : 'neg'}">${s.price ? fmtPct(s.changePct) : '동기화 필요'}</div>
-          </div>
-        </div>
-
-        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
-          ${statusBadge}
-          ${alreadyHeld ? '<span class="badge b-yellow">보유중</span>' : ''}
-          ${sectorTaken ? '<span class="badge b-red">섹터제한</span>' : ''}
-        </div>
-
-        <div class="metrics-row mono">
-          <span class="m-pill ${s.qualified60 ? 'm-ok' : 'm-bad'}">60선 ${s.dist60 != null ? fmtPct(s.dist60) : '-'} ${s.slopeUp60 ? '↗' : '↘'}</span>
-          <span class="m-pill ${s.inPullbackZone ? 'm-ok' : ''}">20선 ${s.dist20 != null ? fmtPct(s.dist20) : '-'}</span>
-          <span class="m-pill ${s.volOk ? 'm-ok' : 'm-bad'}">거래량 ${s.curVolRatio != null ? s.curVolRatio+'x' : '-'}</span>
-          <span class="m-pill ${s.rsiOk ? 'm-ok' : 'm-bad'}">RSI ${s.rsi14 != null ? s.rsi14 : '-'}</span>
-          <span class="m-pill">ATR ${s.atrPct != null ? s.atrPct+'%' : '-'}</span>
-          ${s.kis && s.kis.connected ? `
-            <span class="m-pill ${s.kis.frgnNetQty > 0 ? 'm-ok' : (s.kis.frgnNetQty < 0 ? 'm-bad' : '')}">외인 ${fmtFlowQty(s.kis.frgnNetQty)}</span>
-            <span class="m-pill ${s.kis.orgnNetQty > 0 ? 'm-ok' : (s.kis.orgnNetQty < 0 ? 'm-bad' : '')}">기관 ${fmtFlowQty(s.kis.orgnNetQty)}</span>
-            ${s.kis.extChangePct != null ? `<span class="m-pill">시간외 ${fmtPct(s.kis.extChangePct)}</span>` : ''}
-          ` : ''}
-        </div>
-        ${failText}
-
-        <div class="order-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b>📋 토스 주문표 (${fmt(oc.slotAmt)}원)</b>
-            <span class="sub">효율 ${oc.eff.toFixed(1)}% · RR 1.5:1</span>
-          </div>
-          <div class="order-grid mono">
-            <div>추천 수량: <b>${oc.qty}주</b> (${fmt(oc.estAmt)}원)</div>
-            <div>10일 만기: <b>${oc.expDate}</b></div>
-            <div class="ok-text">익절(+${oc.tpPct}%): <b>${fmt(oc.tp)}원</b></div>
-            <div class="bad-text">손절(${oc.slPct}%): <b>${fmt(oc.sl)}원</b></div>
-          </div>
-          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
-            ${actionBtn}
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("") : `<div class="sub" style="padding:12px;">선택한 필터 조건에 맞는 종목이 없습니다.</div>`;
-  document.getElementById("scanList").innerHTML = html;
-
-  // US ETFs
-  document.getElementById("usFxSubtitle").textContent = `적용 환율: ₩${fmt(state.market.usdkrw)} / USD · 각 15% (${fmt(state.config.seedMoney * 0.15)}원 목표)`;
-  document.getElementById("usEtfList").innerHTML = (state.market.usEtfs || []).map(e => `
-    <div class="stock-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <div style="font-weight:800; font-size:15px;">${e.code}</div>
-          <div class="sub">${e.name} · 목표 ${e.targetWeight}%</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="mono" style="font-weight:800;">$${Number(e.priceUsd).toFixed(2)}</div>
-          <div class="sub mono">약 ${fmt(e.priceKrw)}원 (<span class="${e.changePct >= 0 ? 'pos' : 'neg'}">${fmtPct(e.changePct)}</span>)</div>
-        </div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-        <span class="sub">20일선 이격: ${e.dist20 != null ? fmtPct(e.dist20) : '-'}</span>
-        <button class="btn btn-sm" onclick="openAddTradeModal('미국ETF','${e.code}')">+ 적립 매수</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-function renderHoldings() {
-  const opens = state.trades.filter(t => t.status === "OPEN").map(enrichHolding);
-  const trackA = opens.filter(t => t.track === "트랙A");
-  const us = opens.filter(t => t.track === "미국ETF");
-  const iso = opens.filter(t => t.track === "격리");
-  const sig = state.market.signal || DEFAULT_STATE.market.signal;
-
-  document.getElementById("holdTrackASub").textContent =
-    `가동 ${trackA.length} / 최대 ${sig.maxSlots}슬롯 (${sig.emoji} ${sig.level}) · 가동 섹터: ${trackA.length ? [...new Set(trackA.map(x=>x.sector))].join(', ') : '없음'}`;
-
-  document.getElementById("holdTrackAList").innerHTML = trackA.length ? trackA.map(h => {
-    const span = (h.tpPct - h.slPct) || 7.5;
-    const posPct = Math.max(0, Math.min(100, ((h.grossPct - h.slPct) / span) * 100));
-    const zeroPct = Math.max(5, Math.min(95, ((0 - h.slPct) / span) * 100));
-    const dotCol = h.grossPct >= h.tpPct * 0.8 ? "#22c55e" : (h.grossPct <= h.slPct * 0.8 ? "#ef4444" : "#38bdf8");
-    const tpP = Math.round(h.buyPrice * (1 + h.tpPct / 100));
-    const slP = Math.round(h.buyPrice * (1 + h.slPct / 100));
-
-    const dayBadge = h.remainDays <= 0
-      ? `<span class="badge b-red">⏰ 만기 초과 (시간손절!)</span>`
-      : h.remainDays <= 2
-        ? `<span class="badge b-yellow">⏳ D-${h.remainDays} (${h.heldDays}/10일)</span>`
-        : `<span class="badge b-gray">D-${h.remainDays} (${h.heldDays}/10일)</span>`;
-
-    return `
-      <div class="stock-card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-          <div>
-            <div style="font-weight:800; font-size:15px;">${h.name} <span class="sub">${h.qty}주 · ${h.sector}</span></div>
-            <div class="sub">매수 ${h.buyDate} · ${fmt(h.buyPrice)}원</div>
-          </div>
-          <div style="text-align:right;">
-            <div class="mono ${h.netPnl >= 0 ? 'pos' : 'neg'}" style="font-weight:800; font-size:15px;">
-              ${h.netPnl >= 0 ? '+' : ''}${fmt(h.netPnl)}원 (${fmtPct(h.netPct)})
-            </div>
-            <div class="sub mono">현재가 ${fmt(h.curPrice)}원 · 세전 ${fmtPct(h.grossPct)}</div>
-          </div>
-        </div>
-
-        <div class="gauge-wrap">
-          <div class="gauge-track">
-            <div class="gauge-zero" style="left:${zeroPct}%;"></div>
-            <div class="gauge-dot" style="left:${posPct}%; background:${dotCol};"></div>
-          </div>
-          <div class="gauge-labels mono">
-            <span>손절 ${h.slPct}% (${fmt(slP)})</span>
-            <span>0%</span>
-            <span>익절 +${h.tpPct}% (${fmt(tpP)})</span>
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-          <div>${dayBadge}</div>
-          <button class="btn btn-danger btn-sm" onclick="openCloseTradeModal('${h.id}')">청산 기록</button>
-        </div>
-      </div>
-    `;
-  }).join("") : `<div class="sub" style="padding:8px;">현재 가동 중인 트랙 A 슬롯이 없습니다. [📡 스캔] 탭에서 4단계 통과 추천 종목을 확인하세요.</div>`;
-
-  document.getElementById("holdUsList").innerHTML = us.length ? renderSimpleHoldTable(us) :
-    `<div class="sub" style="padding:6px;">보유 중인 미국 ETF 기록이 없습니다. SPYM·QQQM 분할 매수 시 기록해 주세요.</div>`;
-
-  document.getElementById("holdIsoList").innerHTML = iso.length ? renderSimpleHoldTable(iso) :
-    `<div class="sub" style="padding:6px;">격리 물량이 모두 회수 완료되었습니다!</div>`;
-}
-
-function renderSimpleHoldTable(list) {
-  return `<table class="tbl">
-    <thead><tr><th>종목</th><th class="right">수량/평단</th><th class="right">평가액</th><th class="right">세후손익</th><th class="right">관리</th></tr></thead>
-    <tbody>${list.map(h => `
-      <tr>
-        <td><b>${h.name}</b><div class="sub">${h.buyDate}</div></td>
-        <td class="right mono">${h.qty}주<div class="sub">${h.currency === 'USD' ? '$'+h.buyPrice : fmt(h.buyPrice)+'원'}</div></td>
-        <td class="right mono">${fmt(h.evalAmt)}원</td>
-        <td class="right mono ${h.netPnl >= 0 ? 'pos' : 'neg'}">${h.netPnl >= 0 ? '+' : ''}${fmt(h.netPnl)}원<div class="sub">${fmtPct(h.netPct)}</div></td>
-        <td class="right"><button class="btn btn-sm" onclick="openCloseTradeModal('${h.id}')">청산</button></td>
-      </tr>
-    `).join("")}</tbody>
-  </table>`;
-}
-
-function setTradeFilter(f, btn) {
-  tradeFilter = f;
-  btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  renderTrades();
-}
-
-function renderTrades() {
-  let list = state.trades.slice().reverse();
-  if (tradeFilter === "CLOSED") list = list.filter(t => t.status === "CLOSED");
-  else if (tradeFilter !== "ALL") list = list.filter(t => t.track === tradeFilter);
-
-  if (!list.length) {
-    document.getElementById("tradesTableWrap").innerHTML = `<div class="sub" style="padding:10px;">표시할 거래 내역이 없습니다.</div>`;
-    return;
-  }
-
-  document.getElementById("tradesTableWrap").innerHTML = `
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th>구분/종목</th>
-          <th>일자</th>
-          <th class="right">매수→청산</th>
-          <th class="right">세후손익</th>
-          <th class="right">규율</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${list.map(t => {
-          let pnlStr = "<span class='badge b-blue'>보유중</span>";
-          if (t.status === "CLOSED" && t.sellPrice != null) {
-            const fx = t.currency === "USD" ? (t.fxRate || state.market.usdkrw || 1430) : 1;
-            const buyA = t.buyPrice * t.qty * fx;
-            const sellA = t.sellPrice * t.qty * fx;
-            const fee = sellA * (t.currency === "USD" ? 0.001 : STRATEGY.KR_SELL_FEE_PCT / 100);
-            const net = Math.round(sellA - buyA - fee);
-            const pct = buyA > 0 ? (net / buyA) * 100 : 0;
-            pnlStr = `<span class="mono ${net >= 0 ? 'pos' : 'neg'}"><b>${net >= 0 ? '+' : ''}${fmt(net)}</b><div class="sub">${fmtPct(pct)}</div></span>`;
-          }
-          const atrTag = t.track === "트랙A" ? `<div class="sub">TP+${t.tpPct || 4}/SL${t.slPct || -3.5}%</div>` : "";
-          return `
-            <tr>
-              <td>
-                <span class="badge ${t.track==='트랙A'?'b-blue':t.track==='격리'?'b-purple':'b-green'}">${t.track}</span>
-                <b>${t.name}</b> <span class="sub">${t.qty}주</span>
-                ${t.exitReason ? `<div class="sub">${t.exitReason}</div>` : atrTag}
-              </td>
-              <td class="sub mono">${t.buyDate}${t.sellDate ? '<br/>→'+t.sellDate : ''}</td>
-              <td class="right mono">${t.currency==='USD' ? '$'+t.buyPrice : fmt(t.buyPrice)}${t.sellPrice ? '<br/>→'+(t.currency==='USD' ? '$'+t.sellPrice : fmt(t.sellPrice)) : ''}</td>
-              <td class="right">${pnlStr}</td>
-              <td class="right">${t.ruleFollowed ? '<span class="badge b-green">준수</span>' : '<span class="badge b-red">위반</span>'}</td>
-            </tr>
-          `;
-        }).join("")}
-      </tbody>
-    </table>
-  `;
-}
-
-function renderReport() {
-  const closedA = state.trades.filter(t => t.status === "CLOSED" && t.track === "트랙A");
-  let wins = 0, rules = 0, totalNet = 0, winSum = 0, lossSum = 0, lossCnt = 0;
-
-  closedA.forEach(t => {
-    const buyA = t.buyPrice * t.qty;
-    const sellA = (t.sellPrice || t.buyPrice) * t.qty;
-    const net = sellA - buyA - (sellA * STRATEGY.KR_SELL_FEE_PCT / 100);
-    totalNet += net;
-    if (net > 0) { wins++; winSum += net; }
-    else { lossCnt++; lossSum += Math.abs(net); }
-    if (t.ruleFollowed) rules++;
-  });
-
-  const cnt = closedA.length;
-  const winRate = cnt ? (wins / cnt) * 100 : 0;
-  const discRate = cnt ? (rules / cnt) * 100 : 100;
-  const avgWin = wins ? winSum / wins : 0;
-  const avgLoss = lossCnt ? lossSum / lossCnt : 0;
-  const rr = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : "-";
-  const gatePct = Math.min(100, Math.round((cnt / STRATEGY.STAGE1_TARGET) * 100));
-  const passed = cnt >= STRATEGY.STAGE1_TARGET && winRate >= STRATEGY.STAGE1_WINRATE && discRate >= STRATEGY.STAGE1_DISCIPLINE;
-
-  document.getElementById("gateCard").innerHTML = `
-    <div class="card-header">
-      <div>
-        <div class="card-title">🏆 1단계 20건 검증 승급 게이트 (ver.3)</div>
-        <div class="sub">통과 조건: 20건 완료 · 승률 55%↑ · 규율 준수율 90%↑ (ATR 1.5:1)</div>
-      </div>
-      <span class="badge ${passed ? 'b-green' : 'b-blue'}">${passed ? '🎉 승급 조건 달성' : '검증 진행중'}</span>
-    </div>
-    <div class="bar-wrap">
-      <div class="bar-head"><span>완료 표본</span><span class="mono"><b>${cnt} / 20건</b> (${gatePct}%)</span></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${gatePct}%; background:linear-gradient(90deg,#38bdf8,#22c55e);"></div></div>
-    </div>
-    <div class="kpi-row" style="margin-top:10px;">
-      <div class="kpi-box">
-        <div class="kpi-label">실전 승률 (목표 55%)</div>
-        <div class="kpi-val mono ${winRate >= 55 ? 'ok-text' : 'warn-text'}">${winRate.toFixed(1)}%</div>
-        <div class="sub">${wins}승 ${lossCnt}패</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">규율 준수율 (목표 90%)</div>
-        <div class="kpi-val mono ${discRate >= 90 ? 'ok-text' : 'bad-text'}">${discRate.toFixed(1)}%</div>
-        <div class="sub">위반 ${cnt - rules}건</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">세후 누적 / 손익비</div>
-        <div class="kpi-val mono ${totalNet >= 0 ? 'pos' : 'neg'}">${totalNet >= 0 ? '+' : ''}${fmt(totalNet)}원</div>
-        <div class="sub">실현 손익비 ${rr}</div>
-      </div>
-    </div>
-  `;
-
-  // Weekly 16-stock trend quality table
-  const stocks = state.market.stocks || [];
-  const qCnt = stocks.filter(s => s.qualified60).length;
-  document.getElementById("weeklyQualTable").innerHTML = `
-    <div style="margin-bottom:8px; font-size:12px;">
-      2단계 추세자격 유지(정배열·60선↑): <b class="ok-text">${qCnt} / 16종목</b> · 차주 제외: <b class="bad-text">${16 - qCnt}종목</b>
-    </div>
-    <table class="tbl">
-      <thead><tr><th>종목 (섹터)</th><th class="right">현재가</th><th class="right">60선 / 기울기</th><th class="right">ATR%</th><th class="right">차주 자격</th></tr></thead>
-      <tbody>
-        ${stocks.map(s => `
-          <tr>
-            <td><b>${s.name}</b><div class="sub">${s.sector}</div></td>
-            <td class="right mono">${s.price ? fmt(s.price)+'원' : '-'}</td>
-            <td class="right mono ${s.dist60 >= 0 ? 'pos' : 'neg'}">
-              ${s.dist60 != null ? fmtPct(s.dist60) : '-'}
-              <div class="sub">${s.ma60SlopePct != null ? (s.slopeUp60 ? '↗ +' : '↘ ') + s.ma60SlopePct + '%' : '-'}</div>
-            </td>
-            <td class="right mono">${s.atrPct != null ? s.atrPct + '%' : '-'}</td>
-            <td class="right">${s.qualified60 ? '<span class="badge b-green">✅ 자격유지</span>' : '<span class="badge b-red">❌ 제외</span>'}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
-
-  const hist = state.weeklyReviews || [];
-  document.getElementById("weeklyHistory").innerHTML = hist.length ? `
-    <div class="sub" style="margin-bottom:6px;"><b>최근 주말 점검 기록</b></div>
-    ${hist.slice(0, 6).map(w => `
-      <div style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; font-size:12px;">
-        <div style="display:flex; justify-content:space-between;">
-          <b>${w.date}</b>
-          <span class="sub">${w.kospiSignal} · 자격 ${w.qualifiedCount}/16</span>
-        </div>
-        <div class="sub" style="margin-top:3px; color:#cbd5e1;">${w.notes || '-'}</div>
-      </div>
-    `).join("")}
-  ` : `<div class="sub">아직 저장된 주말 점검 기록이 없습니다.</div>`;
-}
-
-// ============================================================================
-// Actions & Modals
-// ============================================================================
-function switchTab(name, btn) {
-  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-  document.getElementById("tab-" + name).classList.add("active");
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-}
-
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-function openSettingsModal() {
-  document.getElementById("cfgScriptUrl").value = state.config.scriptUrl || "";
-  document.getElementById("cfgSeedMoney").value = state.config.seedMoney || 10000000;
-  document.getElementById("cfgCashAvail").value = state.config.cashAvailable || 0;
-  document.getElementById("cfgSlotMode").value = state.config.slotMode || "fixed";
-  document.getElementById("cfgSlotFixed").value = state.config.slotFixedAmount || 1500000;
-  document.getElementById("cfgApiKey").value = getStoredApiKey();
-  toggleSlotFixedInput();
-  document.getElementById("modalSettings").classList.add("open");
-}
-
-function toggleSlotFixedInput() {
-  const mode = document.getElementById("cfgSlotMode").value;
-  document.getElementById("cfgSlotFixedWrap").style.display = (mode === "fixed") ? "block" : "none";
-}
-
-async function saveSettings() {
-  const url = document.getElementById("cfgScriptUrl").value.trim();
-  state.config.scriptUrl = url;
-  state.config.seedMoney = Number(document.getElementById("cfgSeedMoney").value) || 10000000;
-  state.config.cashAvailable = Number(document.getElementById("cfgCashAvail").value) || 0;
-  state.config.slotMode = document.getElementById("cfgSlotMode").value;
-  state.config.slotFixedAmount = Number(document.getElementById("cfgSlotFixed").value) || 1500000;
-
-  const key = document.getElementById("cfgApiKey").value.trim();
-  if (key) localStorage.setItem("da_v2_api_key", key);
-
-  saveLocalState();
-  renderAll();
-  closeModal("modalSettings");
-  showToast("설정이 저장되었습니다.");
-
-  if (url) {
-    try { await postToScript({ action: "saveConfig", config: state.config }); } catch (e) {}
-  }
-}
-
-async function refreshMarket() {
-  const url = state.config.scriptUrl;
-  if (!url) {
-    showToast("⚙️ 설정에서 Apps Script 웹 앱 URL을 먼저 연결해 주세요.");
-    openSettingsModal();
-    return;
-  }
-  const btn = document.getElementById("btnRefresh");
-  btn.textContent = "⏳ 갱신중";
-  btn.disabled = true;
-  try {
-    const res = await fetch(url + "?action=refresh");
-    const json = await res.json();
-    if (json.ok && json.data) {
-      if (json.data.market) state.market = json.data.market;
-      if (json.data.trades && json.data.trades.length) state.trades = json.data.trades;
-      if (json.data.weeklyReviews) state.weeklyReviews = json.data.weeklyReviews;
-      if (json.data.config) {
-        state.config = Object.assign({}, state.config, json.data.config, { scriptUrl: url });
-      }
-      saveLocalState();
-      renderAll();
-      const ver = json.data.version || (json.data.market && json.data.market.version) || "2.x";
-      if (!String(ver).startsWith("3.")) {
-        showToast("⚠️ 시세는 갱신됐지만 Apps Script가 구버전(" + ver + ")입니다. ver.3로 업데이트하세요.");
-      } else {
-        showToast("✅ 16종목 4단계 필터 · ATR · 장부 동기화 완료!");
-      }
-    } else {
-      showToast("동기화 오류: " + (json.error || "응답 확인 필요"));
-    }
-  } catch (err) {
-    showToast("연결 실패: Apps Script 배포 권한(모든 사용자)을 확인하세요.");
-  } finally {
-    btn.textContent = "🔄 시세";
-    btn.disabled = false;
-  }
-}
-
-async function postToScript(payload) {
-  if (!state.config.scriptUrl) return null;
-  const res = await fetch(state.config.scriptUrl, {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
-  return res.json();
-}
-
-async function triggerTestTelegram() {
-  const url = document.getElementById("cfgScriptUrl").value.trim() || state.config.scriptUrl;
-  if (!url) { showToast("Apps Script URL을 먼저 입력해 주세요."); return; }
-  showToast("텔레그램 테스트 발송 중...");
-  try {
-    const res = await fetch(url + "?action=testTelegram");
-    const j = await res.json();
-    showToast(j.ok ? "✅ 텔레그램 앱을 확인해 보세요!" : "발송 실패: " + j.error);
-  } catch (e) {
-    showToast("요청 실패 — Apps Script 배포 상태를 확인하세요.");
-  }
-}
-
-// Add Trade Modal
-function openAddTradeModal(track, preCode) {
-  document.getElementById("addTrack").value = track || "트랙A";
-  document.getElementById("addBuyDate").value = todayStr();
-  document.getElementById("addMemo").value = "";
-  onAddTrackChange(preCode);
-  document.getElementById("modalAddTrade").classList.add("open");
-}
-
-function onAddTrackChange(preCode) {
-  const track = document.getElementById("addTrack").value;
-  const sel = document.getElementById("addStockSelect");
-  const list = (track === "미국ETF") ? US_ETFS_META : WATCHLIST_16;
-  sel.innerHTML = list.map(s => `<option value="${s.code}">${s.name} (${s.sector || 'ETF'})</option>`).join("");
-  if (preCode) sel.value = preCode;
-  document.getElementById("addCurrLabel").textContent = (track === "미국ETF") ? "USD" : "KRW";
-  document.getElementById("addAtrWrap").style.display = (track === "트랙A") ? "grid" : "none";
-  onAddStockChange();
-}
-
-function onAddStockChange() {
-  const track = document.getElementById("addTrack").value;
-  const code = document.getElementById("addStockSelect").value;
-  const stockObj = getStockObj(code);
-  const price = getCurrentPrice(code, 0);
-  document.getElementById("addBuyPrice").value = price || "";
-
-  const warnEl = document.getElementById("addTradeWarn");
-  const btn = document.getElementById("btnConfirmAdd");
-  const heldA = state.trades.filter(t => t.status === "OPEN" && t.track === "트랙A");
-  const isDup = track === "트랙A" && heldA.some(t => t.code === code);
-  const meta = WATCHLIST_16.find(x => x.code === code);
-  const sectorTaken = track === "트랙A" && !isDup && meta && heldA.some(t => t.sector === meta.sector);
-  const sig = state.market.signal || DEFAULT_STATE.market.signal;
-
-  if (isDup) {
-    warnEl.style.display = "block";
-    warnEl.innerHTML = "🚫 <b>물타기 금지 차단:</b> 이미 트랙 A로 보유 중인 종목입니다.";
-    btn.disabled = true;
-  } else if (sectorTaken) {
-    warnEl.style.display = "block";
-    warnEl.innerHTML = `🚫 <b>1섹터 1슬롯 제한 차단:</b> [${meta.sector}] 섹터 종목을 이미 보유 중입니다.`;
-    btn.disabled = true;
-  } else if (track === "트랙A" && sig.level === "OFF") {
-    warnEl.style.display = "block";
-    warnEl.innerHTML = "🔴 <b>신호등 OFF 경고:</b> 코스피 방어 모드 중에는 신규 진입 중단이 원칙입니다.";
-    btn.disabled = false;
-  } else {
-    warnEl.style.display = "none";
-    btn.disabled = false;
-  }
-
-  if (track === "트랙A") {
-    const oc = calcOrderCard(stockObj || { price: price });
-    document.getElementById("addQty").value = Math.max(1, oc.qty);
-    document.getElementById("addTpPct").value = oc.tpPct;
-    document.getElementById("addSlPct").value = oc.slPct;
-  } else {
-    document.getElementById("addQty").value = 1;
-  }
-  updateAddPreview();
-}
-
-function updateAddPreview() {
-  const track = document.getElementById("addTrack").value;
-  const p = Number(document.getElementById("addBuyPrice").value) || 0;
-  const q = Number(document.getElementById("addQty").value) || 0;
-  const fx = (track === "미국ETF") ? (state.market.usdkrw || 1430) : 1;
-  const krw = p * q * fx;
-  document.getElementById("addEstAmt").value = track === "미국ETF"
-    ? `$${(p * q).toFixed(2)} (약 ${fmt(krw)}원)`
-    : `${fmt(krw)}원`;
-}
-
-async function submitAddTrade() {
-  const track = document.getElementById("addTrack").value;
-  const code = document.getElementById("addStockSelect").value;
-  const meta = [...WATCHLIST_16, ...US_ETFS_META].find(x => x.code === code) || { name: code, sector: "" };
-  const buyPrice = Number(document.getElementById("addBuyPrice").value);
-  const qty = Number(document.getElementById("addQty").value);
-  if (!buyPrice || !qty) { showToast("단가와 수량을 입력해 주세요."); return; }
-
-  const isUs = track === "미국ETF";
-  const tpPct = track === "트랙A" ? (Number(document.getElementById("addTpPct").value) || 4.5) : 4.0;
-  const slPct = track === "트랙A" ? (Number(document.getElementById("addSlPct").value) || -3.0) : -3.5;
-
-  const trade = {
-    id: "TR-" + Date.now(),
-    status: "OPEN",
-    track: track,
-    code: code,
-    name: meta.name,
-    sector: meta.sector || "미국ETF",
-    buyDate: document.getElementById("addBuyDate").value || todayStr(),
-    buyPrice: buyPrice,
-    qty: qty,
-    sellDate: "",
-    sellPrice: null,
-    exitReason: "",
-    ruleFollowed: true,
-    currency: isUs ? "USD" : "KRW",
-    fxRate: isUs ? (state.market.usdkrw || 1430) : 1,
-    memo: document.getElementById("addMemo").value.trim(),
-    tpPct: tpPct,
-    slPct: slPct
-  };
-
-  state.trades.push(trade);
-  const costKrw = buyPrice * qty * trade.fxRate;
-  state.config.cashAvailable = Math.max(0, Math.round((state.config.cashAvailable || 0) - costKrw));
-  saveLocalState();
-  renderAll();
-  closeModal("modalAddTrade");
-  showToast("✅ 매수 기록 완료! (ATR 목표/손절 저장됨)");
-
-  if (state.config.scriptUrl) {
-    try {
-      await postToScript({ action: "addTrade", trade: trade });
-      await postToScript({ action: "saveConfig", config: state.config });
-    } catch (e) {}
-  }
-}
-
-// Close Trade Modal
-function openCloseTradeModal(id) {
-  const t = state.trades.find(x => x.id === id);
-  if (!t) return;
-  const h = enrichHolding(t);
-  document.getElementById("closeTradeId").value = id;
-  document.getElementById("closeDate").value = todayStr();
-  document.getElementById("closePrice").value = h.curPrice || t.buyPrice;
-  document.getElementById("closeReason").value =
-    t.track === "격리" ? "격리회수" :
-    (h.grossPct >= h.tpPct ? "목표익절(ATR)" : (h.grossPct <= h.slPct ? "기계적손절(ATR)" : (h.remainDays <= 0 ? "시간손절(10거래일)" : "자율청산")));
-  document.getElementById("closeRule").value = "true";
-  document.getElementById("closeMemo").value = "";
-  document.getElementById("closeTradeInfo").innerHTML =
-    `<b>${t.name}</b> (${t.track}) · ${t.qty}주 · 매수가 ${t.currency==='USD' ? '$'+t.buyPrice : fmt(t.buyPrice)+'원'} · 기준 [TP+${h.tpPct}% / SL${h.slPct}%] · 예상 세후 <b>${fmtPct(h.netPct)}</b>`;
-  document.getElementById("modalCloseTrade").classList.add("open");
-}
-
-async function submitCloseTrade() {
-  const id = document.getElementById("closeTradeId").value;
-  const t = state.trades.find(x => x.id === id);
-  if (!t) return;
-  const sellPrice = Number(document.getElementById("closePrice").value);
-  if (!sellPrice) { showToast("청산 단가를 입력하세요."); return; }
-
-  t.status = "CLOSED";
-  t.sellDate = document.getElementById("closeDate").value || todayStr();
-  t.sellPrice = sellPrice;
-  t.exitReason = document.getElementById("closeReason").value;
-  t.ruleFollowed = document.getElementById("closeRule").value === "true";
-  const m = document.getElementById("closeMemo").value.trim();
-  if (m) t.memo = m;
-
-  const fx = t.currency === "USD" ? (state.market.usdkrw || 1430) : 1;
-  const netProceeds = sellPrice * t.qty * fx * (1 - (t.currency === "USD" ? 0.001 : STRATEGY.KR_SELL_FEE_PCT / 100));
-  state.config.cashAvailable = Math.round((state.config.cashAvailable || 0) + netProceeds);
-
-  saveLocalState();
-  renderAll();
-  closeModal("modalCloseTrade");
-  showToast("🏁 청산 완료 · 가용 현금 및 20건 통계에 반영되었습니다.");
-
-  if (state.config.scriptUrl) {
-    try {
-      await postToScript({ action: "closeTrade", id: id, sellDate: t.sellDate, sellPrice: t.sellPrice, exitReason: t.exitReason, ruleFollowed: t.ruleFollowed, memo: t.memo });
-      await postToScript({ action: "saveConfig", config: state.config });
-    } catch (e) {}
-  }
-}
-
-// Weekly Review
-async function saveWeeklyCheck() {
-  const notes = document.getElementById("weeklyNotes").value.trim();
-  const sig = state.market.signal || DEFAULT_STATE.market.signal;
-  const qCnt = (state.market.stocks || []).filter(s => s.qualified60).length;
-  const entry = { date: todayStr(), kospiSignal: sig.emoji + " " + sig.level, qualifiedCount: qCnt, notes: notes || "정기 16종목 추세품질 점검 완료" };
-  state.weeklyReviews.unshift(entry);
-  document.getElementById("weeklyNotes").value = "";
-  saveLocalState();
-  renderReport();
-  showToast("💾 이번 주 주말 점검이 저장되었습니다.");
-
-  if (state.config.scriptUrl) {
-    try { await postToScript(Object.assign({ action: "saveWeekly" }, entry)); } catch (e) {}
-  }
-}
-
-// Lizia Briefing (gemini-3.5-flash-lite + 404 Auto-Fallback + Clipboard Copy)
-function buildBriefingPrompt(isWeekend) {
-  const sig = state.market.signal || {};
-  const opens = state.trades.filter(t => t.status === "OPEN").map(enrichHolding);
-  const trackA = opens.filter(t => t.track === "트랙A");
-  const closedA = state.trades.filter(t => t.status === "CLOSED" && t.track === "트랙A");
-  const ranked = getRankedCandidates(trackA);
-
-  const topText = ranked.length
-    ? ranked.slice(0, 5).map((s, i) => {
-        const oc = calcOrderCard(s);
-        const kisTxt = (s.kis && s.kis.connected) ? ` | 외인 ${fmtFlowQty(s.kis.frgnNetQty)}/기관 ${fmtFlowQty(s.kis.orgnNetQty)}` : "";
-        return `${i+1}위 ${s.name}[${s.sector}] ${fmt(s.price)}원(${fmtPct(s.changePct)}) | 점수 ${s.score} | 20선 ${fmtPct(s.dist20)} | RSI ${s.rsi14} | ATR ${s.atrPct}% (익절+${oc.tpPct}%/손절${oc.slPct}%)${kisTxt}`;
-      }).join("\n")
-    : "- 현재 4단계 필터 통과 후보 없음";
-
-  const qualCount = (state.market.stocks || []).filter(s => s.qualified60).length;
-  const holdText = trackA.length
-    ? trackA.map(h => `- ${h.name}[${h.sector}] ${h.qty}주: 매수 ${fmt(h.buyPrice)} → 현재 ${fmt(h.curPrice)} (세후 ${fmtPct(h.netPct)}, TP+${h.tpPct}%/SL${h.slPct}%, D-${h.remainDays})`).join("\n")
-    : "- 현재 트랙A 보유 없음";
-
-  return `[DA_V2 ver.3 ${isWeekend ? '주말 16종목 정기 점검' : '실전 리지아 브리핑'} 요청]
-• 기준시각: ${state.market.updatedAt} | 환율: ₩${state.market.usdkrw}
-• 코스피 신호등: ${sig.emoji} ${sig.label}
-• 운용시드: ${fmt(state.config.seedMoney)}원 | 가용현금: ${fmt(state.config.cashAvailable)}원 | 슬롯: ${fmt(getSlotAmt())}원
-• 1단계 검증: ${closedA.length}/20건 | 16종목 중 추세자격(정배열·60선↑): ${qualCount}/16종목
-
-[트랙A 현재 보유 (1섹터 1슬롯)]
-${holdText}
-
-[4단계 정밀필터 통과 우선순위 후보]
-${topText}
-
-위 데이터를 바탕으로 ① 오늘(또는 차주) 1순위 진입/관망 판단 및 추천안, ② 보유 건 ATR 익절/손절/10일 만기 리스크 점검, ③ 핵심 주의 리스크를 업무 모드(DIAKW·담백한 팩트 중심)로 간결하게 브리핑해 줘.`;
-}
-
-function openBriefingModal() {
-  document.getElementById("modalBriefing").classList.add("open");
-}
-
-function copyBriefingPrompt() {
-  navigator.clipboard.writeText(buildBriefingPrompt(false)).then(() => showToast("📋 리지아 브리핑 프롬프트 복사 완료!"));
-}
-
-function copyWeekendPrompt() {
-  navigator.clipboard.writeText(buildBriefingPrompt(true)).then(() => showToast("📋 주말 점검 프롬프트 복사 완료!"));
-}
-
-async function callGeminiModel(modelName, apiKey, prompt) {
-  const cleanName = modelName.replace(/^models\//, "");
-  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
-                   encodeURIComponent(cleanName) + ":generateContent?key=" + encodeURIComponent(apiKey);
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-  });
-  const json = await res.json();
-  const text = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
-    ? json.candidates[0].content.parts.map(p => p.text).join("")
-    : null;
-  return { ok: !!text, status: res.status, text, error: json.error || json, model: cleanName };
-}
-
-async function discoverFlashModel(apiKey) {
-  try {
-    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));
-    const json = await res.json();
-    const list = (json.models || []).filter(m =>
-      Array.isArray(m.supportedGenerationMethods) &&
-      m.supportedGenerationMethods.includes("generateContent") &&
-      /gemini/i.test(m.name) &&
-      !/embedding|imagen|veo|tts|audio/i.test(m.name)
-    );
-    const flash = list.find(m => /flash-lite/i.test(m.name)) || list.find(m => /flash/i.test(m.name)) || list[0];
-    return flash ? flash.name.replace(/^models\//, "") : null;
-  } catch (e) {
-    return null;
-  }
-}
-
-async function runLiziaBriefing() {
-  const out = document.getElementById("briefingOutput");
-  const apiKey = getStoredApiKey();
-  const prompt = buildBriefingPrompt(false);
-
-  if (!apiKey) {
-    out.textContent = "⚠️ 기기에 저장된 Gemini API 키가 없습니다.\n[⚙️ 설정]에 API 키를 입력하거나, 위 [📋 채팅방용 복사] 버튼을 눌러 Gemini 채팅방에 바로 붙여넣어 주세요.\n\n--- 자동 생성 프롬프트 ---\n" + prompt;
-    return;
-  }
-
-  out.textContent = "🧠 리지아가 16종목 4단계 필터·ATR 손익비·보유 슬롯을 분석 중입니다...";
-  try {
-    const candidates = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite"];
-    let lastRes = null;
-
-    for (const model of candidates) {
-      lastRes = await callGeminiModel(model, apiKey, prompt);
-      if (lastRes.ok) {
-        out.textContent = lastRes.text;
-        return;
-      }
-      if (lastRes.status !== 404) break;
-    }
-
-    if (lastRes && lastRes.status === 404) {
-      const discovered = await discoverFlashModel(apiKey);
-      if (discovered && !candidates.includes(discovered)) {
-        lastRes = await callGeminiModel(discovered, apiKey, prompt);
-        if (lastRes.ok) {
-          out.textContent = lastRes.text;
-          return;
-        }
-      }
-    }
-
-    out.textContent = "API 응답 오류: " + JSON.stringify(lastRes ? lastRes.error : "알 수 없는 오류") + "\n\n대신 [📋 채팅방용 복사]를 이용해 주세요.";
-  } catch (err) {
-    out.textContent = "네트워크/API 호출 오류: " + err.message + "\n[📋 채팅방용 복사]를 눌러 채팅방에 붙여넣어 주세요.";
-  }
-}
-
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "DA_V2_ver3_backup_" + todayStr() + ".json";
-  a.click();
-  showToast("백업 JSON 파일이 저장되었습니다.");
-}
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-}
-renderAll();
-</script>
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
 </body>
 </html>
