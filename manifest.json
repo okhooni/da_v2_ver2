@@ -1,6 +1,6 @@
 {
-  "name": "DA_V2 ver.3 정밀매매관제",
-  "short_name": "DA_V3.0",
+  "name": "DA_V2 ver.3.1 한투하이브리드",
+  "short_name": "DA_V3.1",
   "description": "16종목 4단계 정밀필터 · ATR 동적 손익비 · 6:3:1 자산배분 · 텔레그램 연동 PWA",
   "start_url": "./index.html",
   "display": "standalone",

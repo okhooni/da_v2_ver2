@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>DA_V2 ver.3</title>
+  <title>DA_V2 ver.3.1</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <style>
@@ -242,7 +242,7 @@
   <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-title">DA_V2 <span style="color:var(--accent)">v3.0</span></span>
+      <span class="brand-title">DA_V2 <span style="color:var(--accent)">v3.1</span></span>
       <span id="topSignalPill" class="signal-pill sig-CAUTION">🟡 로딩중</span>
     </div>
     <div class="top-actions">
@@ -579,7 +579,7 @@
 // Constants & Default State (DA_V2 ver.3 — 5섹터 16종목)
 // ============================================================================
 const STRATEGY = {
-  VERSION: "3.0.0",
+  VERSION: "3.1.0",
   DEFAULT_TP_PCT: 4.0,
   DEFAULT_SL_PCT: -3.5,
   ATR_SL_MULT: 1.2,
@@ -645,7 +645,7 @@ const DEFAULT_STATE = {
     qqqmRatio: 15
   },
   market: {
-    version: "3.0.0",
+    version: "3.1.0",
     updatedAt: "동기화 전 (상단 🔄 시세 클릭)",
     usdkrw: 1432,
     kospi: { price: 0, changePct: 0, ma20: null, ma60: null, dist20: null, dist60: null },
@@ -712,6 +712,14 @@ function getStoredApiKey() {
 // ============================================================================
 function fmt(n) { return Math.round(Number(n || 0)).toLocaleString("ko-KR"); }
 function fmtPct(n) { const v = Number(n || 0); return (v > 0 ? "+" : "") + v.toFixed(2) + "%"; }
+function fmtFlowQty(q) {
+  if (q === null || q === undefined || isNaN(q)) return "-";
+  const s = q > 0 ? "+" : "";
+  const a = Math.abs(q);
+  if (a >= 10000) return s + (q / 10000).toFixed(1) + "만";
+  if (a >= 1000) return s + (q / 1000).toFixed(1) + "천";
+  return s + Math.round(q);
+}
 function todayStr() {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -833,7 +841,7 @@ function renderTopSignal() {
   const sig = state.market.signal || DEFAULT_STATE.market.signal;
   const pill = document.getElementById("topSignalPill");
   pill.className = "signal-pill sig-" + sig.level;
-  pill.textContent = sig.emoji + " " + sig.level + " · " + sig.maxSlots + "슬롯";
+  pill.textContent = sig.emoji + " " + sig.level + " · " + sig.maxSlots + "슬롯" + (state.market.kisConnected ? " · KIS" : "");
 }
 
 function renderHome() {
@@ -1067,6 +1075,11 @@ function renderScan() {
           <span class="m-pill ${s.volOk ? 'm-ok' : 'm-bad'}">거래량 ${s.curVolRatio != null ? s.curVolRatio+'x' : '-'}</span>
           <span class="m-pill ${s.rsiOk ? 'm-ok' : 'm-bad'}">RSI ${s.rsi14 != null ? s.rsi14 : '-'}</span>
           <span class="m-pill">ATR ${s.atrPct != null ? s.atrPct+'%' : '-'}</span>
+          ${s.kis && s.kis.connected ? `
+            <span class="m-pill ${s.kis.frgnNetQty > 0 ? 'm-ok' : (s.kis.frgnNetQty < 0 ? 'm-bad' : '')}">외인 ${fmtFlowQty(s.kis.frgnNetQty)}</span>
+            <span class="m-pill ${s.kis.orgnNetQty > 0 ? 'm-ok' : (s.kis.orgnNetQty < 0 ? 'm-bad' : '')}">기관 ${fmtFlowQty(s.kis.orgnNetQty)}</span>
+            ${s.kis.extChangePct != null ? `<span class="m-pill">시간외 ${fmtPct(s.kis.extChangePct)}</span>` : ''}
+          ` : ''}
         </div>
         ${failText}
 
@@ -1659,7 +1672,8 @@ function buildBriefingPrompt(isWeekend) {
   const topText = ranked.length
     ? ranked.slice(0, 5).map((s, i) => {
         const oc = calcOrderCard(s);
-        return `${i+1}위 ${s.name}[${s.sector}] ${fmt(s.price)}원(${fmtPct(s.changePct)}) | 점수 ${s.score} | 20선 ${fmtPct(s.dist20)} | RSI ${s.rsi14} | ATR ${s.atrPct}% (익절+${oc.tpPct}%/손절${oc.slPct}%)`;
+        const kisTxt = (s.kis && s.kis.connected) ? ` | 외인 ${fmtFlowQty(s.kis.frgnNetQty)}/기관 ${fmtFlowQty(s.kis.orgnNetQty)}` : "";
+        return `${i+1}위 ${s.name}[${s.sector}] ${fmt(s.price)}원(${fmtPct(s.changePct)}) | 점수 ${s.score} | 20선 ${fmtPct(s.dist20)} | RSI ${s.rsi14} | ATR ${s.atrPct}% (익절+${oc.tpPct}%/손절${oc.slPct}%)${kisTxt}`;
       }).join("\n")
     : "- 현재 4단계 필터 통과 후보 없음";
 
